@@ -1,0 +1,6 @@
+
+# net=besu chainId=40350 policy=CARRY_FORWARD lines=240
+L,tx,totalGas,gasPerLine,maxTxGas,maxCalldataBytes,avgLatencyMs,maxLatencyMs,wallSeconds
+240,1,11617290,48405,11617290,23364,2356,2356,2.4
+60,4,12411912,51716,3179904,6084,2028,2088,8.1
+5,48,24303828,101265,606780,804,1997,2053,96.0

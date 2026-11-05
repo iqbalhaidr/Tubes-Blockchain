@@ -1,0 +1,19 @@
+Slither 0.11.6, solc 0.8.38 (--via-ir --optimize --evm-version cancun), tanpa kode OpenZeppelin
+Low           timestamp               4
+Medium        incorrect-equality      2
+Medium        uninitialized-local     6
+Medium        unused-return           1
+
+[Medium] incorrect-equality: RoyaltyDistribution._validateRuleInput(RoyaltyDistribution.Share[],RoyaltyDistribution.ResidualPolicy,address) (contracts/RoyaltyDistribution.sol#173-192) uses a dangerou
+[Medium] incorrect-equality: RoyaltyDistribution._validateRuleInput(RoyaltyDistribution.Share[],RoyaltyDistribution.ResidualPolicy,address) (contracts/RoyaltyDistribution.sol#173-192) uses a dangerou
+[Medium] uninitialized-local: RoyaltyDistribution.submitBatch(RoyaltyDistribution.UsageBatch,bytes).totalGross (contracts/RoyaltyDistribution.sol#226) is a local variable never initialized
+[Medium] uninitialized-local: RoyaltyDistribution._validateRuleInput(RoyaltyDistribution.Share[],RoyaltyDistribution.ResidualPolicy,address).sum (contracts/RoyaltyDistribution.sol#176) is a local vari
+[Medium] uninitialized-local: RoyaltyDistribution._allocate(bytes32,uint32,uint256,bytes32,uint32).paid (contracts/RoyaltyDistribution.sol#289) is a local variable never initialized
+[Medium] uninitialized-local: RoyaltyDistribution._validateRuleInput(RoyaltyDistribution.Share[],RoyaltyDistribution.ResidualPolicy,address).prev (contracts/RoyaltyDistribution.sol#177) is a local var
+[Medium] uninitialized-local: RoyaltyDistribution.approveSplitRule(bytes32,uint32).isRecipient (contracts/RoyaltyDistribution.sol#198) is a local variable never initialized
+[Medium] uninitialized-local: RoyaltyDistribution.submitBatch(RoyaltyDistribution.UsageBatch,bytes).totalPlays (contracts/RoyaltyDistribution.sol#227) is a local variable never initialized
+[Medium] unused-return: RoyaltyDistribution._verifySignature(RoyaltyDistribution.UsageBatch,bytes,address) (contracts/RoyaltyDistribution.sol#243-250) ignores return value by (recovered,err,None
+[Low] timestamp: RoyaltyDistribution._settleLine(RoyaltyDistribution.UsageBatch,uint256,RoyaltyDistribution.Dsp) (contracts/RoyaltyDistribution.sol#252-271) uses timestamp for comparisons
+[Low] timestamp: RoyaltyDistribution._assertNewBatch(bytes32) (contracts/RoyaltyDistribution.sol#312-314) uses timestamp for comparisons
+[Low] timestamp: RoyaltyDistribution._validateRuleInput(RoyaltyDistribution.Share[],RoyaltyDistribution.ResidualPolicy,address) (contracts/RoyaltyDistribution.sol#173-192) uses timestamp 
+[Low] timestamp: RoyaltyDistribution.createWork(bytes32,string,string,string) (contracts/RoyaltyDistribution.sol#133-144) uses timestamp for comparisons

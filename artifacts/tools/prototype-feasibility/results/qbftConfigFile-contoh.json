@@ -1,0 +1,68 @@
+{
+  "genesis": {
+    "config": {
+      "chainId": 40350,
+      "berlinBlock": 0,
+      "londonBlock": 0,
+      "shanghaiTime": 0,
+      "cancunTime": 0,
+      "zeroBaseFee": true,
+      "qbft": {
+        "blockperiodseconds": 1,
+        "emptyblockperiodseconds": 60,
+        "epochlength": 30000,
+        "requesttimeoutseconds": 4
+      }
+    },
+    "nonce": "0x0",
+    "timestamp": "0x58ee40ba",
+    "gasLimit": "0x5F5E100",
+    "difficulty": "0x1",
+    "mixHash": "0x63746963616c2062797a616e74696e65206661756c7420746f6c6572616e6365",
+    "coinbase": "0x0000000000000000000000000000000000000000",
+    "alloc": {
+      "4c3fe2b8144eb43540fc0b2fdf2f5afdadc59fdf": {
+        "balance": "1000000000000000000000000"
+      },
+      "a825c7f7f4e8121598a3e05988a4d55c2b4bb875": {
+        "balance": "1000000000000000000000000"
+      },
+      "3105361c8e938bbcf1cda4f04d08c7bd369102ae": {
+        "balance": "1000000000000000000000000"
+      },
+      "5fede64252ca1aa5ffce16320f629f659a65e466": {
+        "balance": "1000000000000000000000000"
+      },
+      "ca603aabd2bf9b63dc9c038b28722857449e4eb4": {
+        "balance": "1000000000000000000000000"
+      },
+      "dec8df6c18e46e00cd105c2fd5aa8cd92820fb8c": {
+        "balance": "1000000000000000000000000"
+      },
+      "176ca6650fa6184cda028ecce1deedbc4797e4b3": {
+        "balance": "1000000000000000000000000"
+      },
+      "c0f9679578f1e41ad9f35b85f83b26a2ceba0c39": {
+        "balance": "1000000000000000000000000"
+      },
+      "5f5b6814c11cb38e8968bf67269b72783997d555": {
+        "balance": "1000000000000000000000000"
+      },
+      "f189a1d535a1ce74a1f08ae6ebf1505f2ab6b719": {
+        "balance": "1000000000000000000000000"
+      },
+      "da39acafb54a87294ec3cd6a3419e4c5e5669859": {
+        "balance": "1000000000000000000000000"
+      },
+      "1193736198134994509863dba92f91f6ad8a6f4e": {
+        "balance": "1000000000000000000000000"
+      }
+    }
+  },
+  "blockchain": {
+    "nodes": {
+      "generate": true,
+      "count": 4
+    }
+  }
+}

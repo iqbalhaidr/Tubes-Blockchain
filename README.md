@@ -1,7 +1,7 @@
 # Tugas Besar IF4035 Blockchain
 
 ## Deskripsi Aplikasi
-Lorem ipsum dolor sit amet
+Sistem distribusi royalti musik berbasis private Ethereum (Hyperledger Besu dengan konsensus QBFT) untuk konsorsium distributor, record label, publisher, dan LMK/MRO. Layanan oracle menarik data pemutaran dari API Digital Service Provider (DSP), lalu mengirimkannya ke smart contract yang memverifikasi tanda tangan DSP, menghitung royalti, dan mengkreditkannya ke saldo setiap penerima (artis, komposer, label, publisher, distributor, dan LMK) sesuai aturan bagi hasil yang berlaku.
 
 ## System Requirements
 Lorem ipsum dolor sit amet
