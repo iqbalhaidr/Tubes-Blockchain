@@ -1,6 +1,6 @@
 # PROGRESS Tugas Besar IF4035 Blockchain, Kelompok 5
 
-Terakhir diperbarui: 6 November 2026 (timeline W8). Baca berkas ini bersama `artifacts/CLAUDE.md` di awal setiap sesi.
+Terakhir diperbarui: 13 November 2026 (timeline W9). Baca berkas ini bersama `artifacts/CLAUDE.md` di awal setiap sesi.
 
 **Platform pindah dari Hyperledger Fabric ke private Ethereum (Besu + QBFT) pada 6 November 2026, atas keputusan pengguna.** Berkas tanpa "v2" adalah arsip versi Fabric. Daftar yang harus diganti ada di `REVISI - Pindah ke Private Ethereum.md`.
 
@@ -16,7 +16,8 @@ Terakhir diperbarui: 6 November 2026 (timeline W8). Baca berkas ini bersama `art
 | 5 | [Paper] Methodology / System Design | Draf v2 selesai, 2 gambar, 2 tabel, 1 listing | berkas yang sama |
 | 6 | [Paper] Related Works | Draf v2 selesai, 1 tabel | berkas yang sama |
 | 7 | [Paper] References | Selesai, 21 entri (16 akademik) | berkas yang sama |
-| 8 | README bagian Deskripsi Aplikasi | Teks v2 tersedia. **`README.md` belum diganti**, masih versi Fabric dan belum di-commit. | `[README] Jawaban v2 (Private Ethereum) - Deskripsi Aplikasi.md` |
+| 8 | README bagian Deskripsi Aplikasi | Teks v2 tersedia. Pengguna sudah menyalin paragraf pertamanya ke `README.md` (commit `0c01167`, 6 November 2026). Daftar poin fokus belum disalin. | `[README] Jawaban v2 (Private Ethereum) - Deskripsi Aplikasi.md` |
+| 9 | [Excel] Oracle & Off-Chain Integration | Draf v3 selesai (rancangan, Oracle dan Mock DSP belum dijalankan) | `[Excel] Jawaban v3 (Private Ethereum) - Oracle & Off-Chain Integration.md` |
 
 Pendukung:
 
@@ -25,7 +26,7 @@ Pendukung:
 - `tools/rounding_check.py`: pemeriksaan sifat kebijakan residu, tidak bergantung platform.
 - Versi Fabric (`[Excel] Jawaban - ...`, `[Paper] Jawaban - ...`, `diagrams/fig1-arsitektur.*`, `diagrams/fig2-settlement.*`, `tools/figs.py`) dibiarkan sebagai arsip.
 
-Belum diminta dan belum dikerjakan: kolom Oracle & Off-Chain Integration, kolom Team Contribution, kolom Blockchain Use Case, Abstract, Keywords, Implementation and Evaluation (paper), Discussion, Conclusion, User Guide, bagian README selain deskripsi, seluruh kode final.
+Belum diminta dan belum dikerjakan: kolom Team Contribution, kolom Blockchain Use Case, Abstract, Keywords, Implementation and Evaluation (paper), Discussion, Conclusion, User Guide, bagian README selain deskripsi, seluruh kode final.
 
 Preferensi pengguna: revisi dokumen ditulis di berkas baru, jadi berkas lama jangan ditimpa.
 
@@ -41,21 +42,22 @@ Pegangan agar semua dokumen tetap konsisten. Jika ada yang berubah, ubah di Exce
 - **Versi aturan:** *append-only*, dipilih dari periode pemutaran (bukan waktu batch tiba), aktif setelah disetujui semua penerima, tidak bisa berlaku surut.
 - **Periode:** `uint32`, jam sejak Unix epoch UTC. Periode masa depan ditolak.
 - **Residu:** `CARRY_FORWARD` (bawaan) dan `DESIGNATED_ACCOUNT` (pembanding). Kontrak cukup menyimpan `cumGross`.
-- **Oracle:** tanda tangan EIP-712 DSP diverifikasi di kontrak, antrean serial, retry + circuit breaker + URL cadangan.
+- **Oracle:** pola *pull* terjadwal (60 s) ke `GET /v1/batches?after={cursor}&limit={n}` dengan API key. Tanda tangan EIP-712 DSP diverifikasi di oracle dan di kontrak terhadap `signer` on-chain. Kursor dan antrean SQLite disimpan dalam satu transaksi database, simulasi `eth_call` sebelum kirim, lalu kirim serial. `DuplicateBatch` dicatat selesai, penolakan lain masuk karantina. Retry 3 kali + circuit breaker (5 gagal, 60 s) + URL cadangan (*mirror*, berupa *listener* kedua Mock DSP sehingga tetap 7 kontainer). Ukuran batch ditentukan DSP, bukan oracle. Rincian di Excel v3.
 - **Evaluasi:** E1 (RQ1, 100 batch), E2 (RQ2, 240 baris, `L` = 1/5/20/60/120/240, waktu blok 2 s dan 1 s, gas per baris), E3 (kegagalan oracle dan validator), E4 (keamanan, Slither), E5 (fungsional).
 - **Asumsi yang bisa diubah:** `ADMIN` dari LMK, `ORACLE` dari Distributor, tarif tetap per DSP, koreksi data setelah settlement belum didukung.
 
 ## Menunggu keputusan tim
 
-Rincian ada pada "Catatan untuk tim" di dokumen Excel v2 dan pada `REVISI - Pindah ke Private Ethereum.md`.
+Rincian ada pada "Catatan untuk tim" di dokumen Excel v2, Excel v3, dan pada `REVISI - Pindah ke Private Ethereum.md`.
 
-1. **Salin isi v2** ke Excel, Google Docs, dan `README.md`.
+1. **Salin isi v2 dan v3** ke Excel, Google Docs, dan `README.md`. Pada 13 November 2026 pengguna menilai isi v2 sudah cukup, tetapi sebagian belum disalin ke Excel, Paper, dan README.
 2. **Sampaikan perubahan platform ke Pak Hari atau asisten.** Spesifikasi membolehkan platform apa pun, jadi Besu seharusnya aman, tetapi proposal lama menyebut Fabric dan tautan Private Ethereum pada spesifikasi mengarah ke Geth.
 3. **Isi Excel yang masih perlu dikoreksi:** F-02, NF-02, kolom Blockchain Use Case, F-07 sampai F-09, kata "instan" pada Short Description.
+4. **`signer` DSP belum bisa diganti atau dinonaktifkan** di kontrak. Tambah method (misalnya `setDspSigner`), yang ikut mengubah kolom Smart Contract, atau tulis sebagai keterbatasan (catatan 4 Excel v3).
 
 ## Risiko jadwal
 
-Menurut timeline, private chain dan contract skeleton seharusnya selesai pada W6, logika bisnis pada W7, dan Smart Contract v1 pada W8 (minggu ini). Repository masih berisi `README.md`, `LICENSE`, dan empat folder kosong. Prototipe uji kelayakan bisa menjadi titik awal, tetapi harus ditinjau ulang dan ditulis tim sendiri.
+Menurut timeline, private chain dan contract skeleton seharusnya selesai pada W6, logika bisnis pada W7, Smart Contract v1 pada W8, dan Oracle MVP pada W9 (minggu ini). Per 13 November 2026, repository masih berisi `README.md`, `LICENSE`, `artifacts/`, dan empat folder kode yang kosong. Prototipe uji kelayakan bisa menjadi titik awal, tetapi harus ditinjau ulang dan ditulis tim sendiri.
 
 ## Hasil verifikasi fakta
 
@@ -89,8 +91,8 @@ Rincian ada di `REVISI - Pindah ke Private Ethereum.md`, dan data mentah di `too
 
 ## Langkah berikutnya
 
-1. Tim menyalin isi v2 dan mengabarkan perubahan platform ke Pak Hari atau asisten.
-2. Mulai implementasi sesuai urutan deployment: jaringan Besu, kontrak, oracle dan Mock DSP, frontend.
+1. Tim menyalin isi v2 dan v3, lalu mengabarkan perubahan platform ke Pak Hari atau asisten.
+2. Mulai implementasi sesuai urutan deployment: jaringan Besu, kontrak, oracle dan Mock DSP (mengikuti Excel v3), frontend.
 3. Perbarui Methodology setelah implementasi berjalan, lalu isi hasil E1 sampai E5 pada bagian Implementation and Evaluation.
 
 ## Log sesi
@@ -98,3 +100,5 @@ Rincian ada di `REVISI - Pindah ke Private Ethereum.md`, dan data mentah di `too
 **5 November 2026.** Membaca spesifikasi, timeline, draf Excel, Paper, User Guide, dan tiga paper referensi. Menulis item 1 sampai 8 untuk Hyperledger Fabric. Menambah referensi baru setelah memverifikasi metadata. Membuat dua gambar. Tidak ada kode implementasi dan tidak ada commit.
 
 **6 November 2026.** Pengguna memutuskan pindah ke private Ethereum dengan syarat "umum/gampang/feasible" dan revisi di berkas baru. Memeriksa status Geth, Besu, Hardhat, dan alat lain. Menjalankan prototipe sekali pakai di scratchpad untuk menguji desain, lalu menulis Excel v2, Paper v2, README v2, gambar baru, dan daftar revisi. Berkas versi Fabric dan `README.md` tidak diubah. Tidak ada commit.
+
+**13 November 2026.** Pengguna meminta hanya kolom Oracle & Off-Chain Integration, ditulis sebagai berkas baru (v3); kolom lain dianggap sudah cukup seperti v2. Membaca ulang PDF Excel (kolom Oracle masih "Lorem ipsum"), spesifikasi bagian 6, timeline W9 dan W10, Excel v2, Paper v2 bagian F, dan kode EIP-712 pada prototipe. Mengecek halaman scsfg.io "Oracle manipulation" dan contoh oracle Costa (Medium menolak akses, jadi dibaca dari versi DEV Community). Menulis `[Excel] Jawaban v3 (Private Ethereum) - Oracle & Off-Chain Integration.md`. Mencatat bahwa pengguna sudah menyalin paragraf pertama README v2 dan meng-commit `artifacts/` (commit `0c01167`). Tidak ada kode, tidak ada commit, dan berkas lain tidak diubah.
