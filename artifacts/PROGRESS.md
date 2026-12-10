@@ -1,6 +1,6 @@
 # PROGRESS Tugas Besar IF4035 Blockchain, Kelompok 5
 
-Terakhir diperbarui: 13 November 2026 (timeline W9). Baca berkas ini bersama `artifacts/CLAUDE.md` di awal setiap sesi.
+Terakhir diperbarui pada 10 Desember 2026 (timeline W13). Baca berkas ini bersama `artifacts/CLAUDE.md` di awal setiap sesi.
 
 **Platform pindah dari Hyperledger Fabric ke private Ethereum (Besu + QBFT) pada 6 November 2026, atas keputusan pengguna.** Berkas tanpa "v2" adalah arsip versi Fabric. Daftar yang harus diganti ada di `REVISI - Pindah ke Private Ethereum.md`.
 
@@ -18,15 +18,16 @@ Terakhir diperbarui: 13 November 2026 (timeline W9). Baca berkas ini bersama `ar
 | 7 | [Paper] References | Selesai, 21 entri (16 akademik) | berkas yang sama |
 | 8 | README bagian Deskripsi Aplikasi | Teks v2 tersedia. Pengguna sudah menyalin paragraf pertamanya ke `README.md` (commit `0c01167`, 6 November 2026). Daftar poin fokus belum disalin. | `[README] Jawaban v2 (Private Ethereum) - Deskripsi Aplikasi.md` |
 | 9 | [Excel] Oracle & Off-Chain Integration | Draf v3 selesai (rancangan, Oracle dan Mock DSP belum dijalankan) | `[Excel] Jawaban v3 (Private Ethereum) - Oracle & Off-Chain Integration.md` |
+| 10 | Implementasi bagian C | Oracle, struktur proyek, OpenAPI, dan panduan integrasi tersedia. Integrasi diuji dengan API DSP fixture pada Hardhat dan Besu. | `oracle/`, `smart-contract/`, `docs/`, `frontend/README.md` |
 
 Pendukung:
 
 - `diagrams/fig1-arsitektur-ethereum.*`, `diagrams/fig2-settlement-ethereum.*`: gambar paper baru (PNG dan SVG), dibuat oleh `tools/figs_ethereum.py`.
-- `tools/prototype-feasibility/`: prototipe uji kelayakan beserta hasil mentahnya. Bukan kode final dan bukan hasil evaluasi.
+- `tools/prototype-feasibility/` menyimpan arsip hasil mentah uji kelayakan. Kontrak, konfigurasi, dan tes dipindahkan ke `smart-contract/` di root repository.
 - `tools/rounding_check.py`: pemeriksaan sifat kebijakan residu, tidak bergantung platform.
 - Versi Fabric (`[Excel] Jawaban - ...`, `[Paper] Jawaban - ...`, `diagrams/fig1-arsitektur.*`, `diagrams/fig2-settlement.*`, `tools/figs.py`) dibiarkan sebagai arsip.
 
-Belum diminta dan belum dikerjakan: kolom Team Contribution, kolom Blockchain Use Case, Abstract, Keywords, Implementation and Evaluation (paper), Discussion, Conclusion, User Guide, bagian README selain deskripsi, seluruh kode final.
+Pekerjaan yang masih terbuka meliputi frontend, backend pemutaran, pengujian aplikasi lengkap di browser, dan deliverable laporan serta video.
 
 Preferensi pengguna: revisi dokumen ditulis di berkas baru, jadi berkas lama jangan ditimpa.
 
@@ -36,7 +37,7 @@ Pegangan agar semua dokumen tetap konsisten. Jika ada yang berubah, ubah di Exce
 
 - **Platform:** private Ethereum, Hyperledger Besu 26.11.0, QBFT, 4 validator (Distributor, Label, Publisher, LMK), chain ID 40350, fork Cancun, batas gas blok 100 juta, *allowlist* node.
 - **Smart contract:** Solidity 0.8.38 (`viaIR`, `evmVersion: cancun`), OpenZeppelin 5.6.1, satu kontrak `RoyaltyDistribution` untuk semua karya. Saldo simulasi, tanpa penarikan.
-- **Pengembangan:** Hardhat 3 (`hardhat-toolbox-viem`, Ignition). Wallet MetaMask lewat wagmi. Tanpa server backend.
+- **Pengembangan:** Hardhat 3 (`hardhat-toolbox-viem`, Ignition). Wallet MetaMask lewat wagmi. Backend pemutaran menjadi sumber data DSP. Frontend memakai RPC Besu untuk riwayat dan transaksi kontrak.
 - **Pertanyaan penelitian:** RQ1 dan RQ2 usulan Pak Hari (di Excel masih berstatus bisa berubah).
 - **Deduplikasi dua tingkat:** `batchId`, ditambah kunci `usage` dari `keccak256(workId, dspId, period)`. Ini tambahan dari usulan Pak Hari, karena `batchId` saja tidak menangkap data sama dengan ID baru.
 - **Versi aturan:** *append-only*, dipilih dari periode pemutaran (bukan waktu batch tiba), aktif setelah disetujui semua penerima, tidak bisa berlaku surut.
@@ -92,10 +93,12 @@ Rincian ada di `REVISI - Pindah ke Private Ethereum.md`, dan data mentah di `too
 ## Langkah berikutnya
 
 1. Tim menyalin isi v2 dan v3, lalu mengabarkan perubahan platform ke Pak Hari atau asisten.
-2. Mulai implementasi sesuai urutan deployment: jaringan Besu, kontrak, oracle dan Mock DSP (mengikuti Excel v3), frontend.
+2. Integrasikan backend pemutaran dan frontend memakai `docs/openapi.json` dan manifest dari `npm run contract:export`.
 3. Perbarui Methodology setelah implementasi berjalan, lalu isi hasil E1 sampai E5 pada bagian Implementation and Evaluation.
 
 ## Log sesi
+
+**10 Desember 2026.** Mengerjakan bagian C. Oracle mengambil data lewat API DSP, memverifikasi EIP-712, menyimpan kursor dan antrean di SQLite, serta merekonsiliasi pengiriman dari hash transaksi yang tersimpan. Menggunakan ulang kontrak dan tes dari prototipe di struktur repositori sesuai spesifikasi. Menambahkan OpenAPI, skema manifest deployment, dan panduan integrasi. Pemeriksaan tipe lulus. `npm test` meluluskan 24 tes, dan empat tes integrasi yang sama lulus saat diarahkan ke jaringan Besu lokal empat validator. Uji CLI dengan kontrak yang dipasang melalui Ignition dan alamat hasil ekspor mengkreditkan 60 unit ke artis dan 40 unit ke label dari API HTTP fixture. Event kontrak diuji sebagai data yang dibutuhkan dasbor.
 
 **5 November 2026.** Membaca spesifikasi, timeline, draf Excel, Paper, User Guide, dan tiga paper referensi. Menulis item 1 sampai 8 untuk Hyperledger Fabric. Menambah referensi baru setelah memverifikasi metadata. Membuat dua gambar. Tidak ada kode implementasi dan tidak ada commit.
 

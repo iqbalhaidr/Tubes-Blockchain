@@ -1,0 +1,11 @@
+node_modules/
+.cache/
+.env
+.env.*
+!.env.example
+.besu/
+oracle/data/
+smart-contract/cache/
+smart-contract/artifacts/
+smart-contract/ignition/deployments/
+smart-contract/deployment.local.json

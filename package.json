@@ -1,0 +1,18 @@
+{
+  "name": "tubes-blockchain",
+  "private": true,
+  "workspaces": ["smart-contract", "oracle"],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "test": "npm run test --workspace oracle && npm run test --workspace smart-contract",
+    "typecheck": "npm run typecheck --workspace oracle",
+    "contract:build": "npm run build --workspace smart-contract",
+    "contract:deploy": "npm run deploy --workspace smart-contract --",
+    "contract:export": "node smart-contract/scripts/export-deployment.mjs",
+    "besu:generate": "node smart-contract/network/generate.mjs",
+    "oracle:start": "npm run start --workspace oracle",
+    "oracle:once": "npm run start --workspace oracle -- --once"
+  }
+}

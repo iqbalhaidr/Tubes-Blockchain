@@ -1,0 +1,246 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API Pemutaran dan Royalti Musik",
+    "version": "1.0.0",
+    "description": "Kontrak integrasi layanan pemutaran. Endpoint Batch menjadi input oracle. Endpoint Catalog dan Playback adalah skema implementasi bersama untuk browser dan backend."
+  },
+  "servers": [{ "url": "/" }],
+  "tags": [
+    { "name": "Batch", "description": "Backend ke oracle" },
+    { "name": "Catalog", "description": "Backend ke frontend" },
+    { "name": "Playback", "description": "Sesi audio dan pencatatan pemutaran" }
+  ],
+  "paths": {
+    "/v1/batches": {
+      "get": {
+        "tags": ["Batch"],
+        "operationId": "listBatches",
+        "summary": "Ambil batch bertanda tangan menurut urutan terbit",
+        "description": "Batch yang telah diterbitkan bersifat tetap. Seluruh mirror memakai data dan cursor yang sama. Periode lama boleh terbit setelah periode baru. Setiap pasangan workId dan period pada satu DSP diterbitkan satu kali untuk settlement.",
+        "security": [{ "DspBearer": [] }],
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/Cursor" },
+            "description": "Gunakan string kosong untuk permintaan pertama. Teruskan nextCursor dari respons sebelumnya tanpa mengubahnya."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Halaman berisi paling banyak limit item. Halaman kosong mempertahankan cursor. Halaman yang berisi data harus mengembalikan cursor baru.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BatchPage" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/Unavailable" },
+          "500": { "$ref": "#/components/responses/Unavailable" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/v1/tracks": {
+      "get": {
+        "tags": ["Catalog"],
+        "operationId": "listTracks",
+        "summary": "Tampilkan lagu yang dapat diputar",
+        "responses": {
+          "200": {
+            "description": "Katalog publik dengan workId yang sama seperti pada kontrak dan batch oracle.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Track" } } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/playback/sessions": {
+      "post": {
+        "tags": ["Playback"],
+        "operationId": "createPlaybackSession",
+        "summary": "Buat sesi audio untuk satu karya",
+        "description": "Frontend memanggil endpoint saat pendengar memilih Play. Permintaan dapat dilakukan tanpa login. Backend menghitung pemutaran berdasarkan data audio yang dikirim melalui sesi.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["workId"],
+                "additionalProperties": false,
+                "properties": { "workId": { "$ref": "#/components/schemas/Id" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Gunakan streamUrl yang diterbitkan server sebagai sumber audio.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PlaybackSession" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/v1/playback/sessions/{sessionId}/audio": {
+      "get": {
+        "tags": ["Playback"],
+        "operationId": "streamAudio",
+        "summary": "Kirim audio melalui sesi yang masih berlaku",
+        "description": "Token hanya berlaku untuk sesi tersebut. Backend mencatat paling banyak satu pemutaran per sesi setelah durasi audio yang dikirim dan waktu dinding sejak mulai pengiriman mencapai ambang pemutaran. Audio disajikan dari penyimpanan privat dengan Cache-Control: private, no-store.",
+        "security": [{ "PlaybackToken": [] }],
+        "parameters": [
+          { "name": "sessionId", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stream audio MP3.",
+            "content": { "audio/mpeg": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "DspBearer": { "type": "http", "scheme": "bearer", "description": "API key backend untuk oracle." },
+      "PlaybackToken": { "type": "apiKey", "in": "query", "name": "token", "description": "Token audio jangka pendek yang diterbitkan oleh backend." }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "pattern": "^[\\x20-\\x7e]+$",
+        "minLength": 1,
+        "maxLength": 32,
+        "description": "ASCII cetak. Untuk ABI dan tanda tangan, enkode ke bytes32 dengan padding nol di kanan."
+      },
+      "Cursor": {
+        "type": "string",
+        "maxLength": 512,
+        "default": "",
+        "description": "Posisi baca opak. Urutan berdasarkan publikasi batch."
+      },
+      "UsageLine": {
+        "type": "object",
+        "required": ["workId", "period", "playCount"],
+        "properties": {
+          "workId": { "$ref": "#/components/schemas/Id" },
+          "period": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295,
+            "description": "Jam UTC Unix epoch. Saat settlement nilainya paling tinggi jam berjalan."
+          },
+          "playCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295,
+            "description": "Batas final adalah maxPlaysPerLine milik DSP yang terdaftar on-chain."
+          }
+        }
+      },
+      "SignedBatch": {
+        "type": "object",
+        "required": ["batch", "signature"],
+        "properties": {
+          "batch": {
+            "type": "object",
+            "required": ["batchId", "dspId", "lines"],
+            "properties": {
+              "batchId": { "$ref": "#/components/schemas/Id" },
+              "dspId": { "$ref": "#/components/schemas/Id" },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 240,
+                "items": { "$ref": "#/components/schemas/UsageLine" }
+              }
+            }
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{130}$",
+            "description": "Tanda tangan ECDSA 65 byte dengan encoding canonical untuk domain EIP-712 RoyaltyDistribution v1."
+          }
+        }
+      },
+      "BatchPage": {
+        "type": "object",
+        "required": ["items", "nextCursor"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 50,
+            "items": { "$ref": "#/components/schemas/SignedBatch" }
+          },
+          "nextCursor": { "$ref": "#/components/schemas/Cursor" }
+        }
+      },
+      "Track": {
+        "type": "object",
+        "required": ["workId", "title", "artist"],
+        "properties": {
+          "workId": { "$ref": "#/components/schemas/Id" },
+          "title": { "type": "string", "minLength": 1 },
+          "artist": { "type": "string", "minLength": 1 }
+        }
+      },
+      "PlaybackSession": {
+        "type": "object",
+        "required": ["sessionId", "streamUrl", "expiresAt"],
+        "properties": {
+          "sessionId": { "type": "string", "minLength": 1 },
+          "streamUrl": {
+            "type": "string",
+            "format": "uri-reference",
+            "description": "URL sesi di origin backend dengan token sementara. Jangan masukkan ke log browser."
+          },
+          "expiresAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error", "message"],
+        "properties": {
+          "error": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Parameter salah atau cursor tidak dikenal.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Unauthorized": {
+        "description": "API key atau token sesi tidak valid, tidak ada, atau sudah kedaluwarsa.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "NotFound": {
+        "description": "Karya atau sesi tidak ditemukan.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Unavailable": {
+        "description": "Layanan sedang bermasalah atau batas permintaan tercapai.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    }
+  }
+}

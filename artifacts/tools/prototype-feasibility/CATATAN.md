@@ -4,21 +4,19 @@ Kode sekali pakai untuk memastikan stack private Ethereum (Besu, QBFT, Hardhat 3
 
 Kunci pada `hardhat.config.ts` dan `scripts/genesis-alloc.mjs` diturunkan dari teks tetap, jadi hanya aman untuk uji lokal. Jangan dipakai di jaringan lain.
 
-## Menjalankan
+## Menjalankan ulang
+
+Kode kontrak, konfigurasi Hardhat, skrip pengukuran, dan tes sudah dipindahkan ke `smart-contract/`. Panduan Besu dan oracle ada di [README root](../../../README.md). Data pada `results/` berasal dari uji kelayakan awal.
 
 ```bash
-npm ci --ignore-scripts
-npx hardhat test nodejs --coverage --gas-stats
+npm ci
+npm test
+cd smart-contract
 NET=local npx hardhat run scripts/measure.ts
 
-# Jaringan Besu
-BLOCK_PERIOD=2 node scripts/genesis-alloc.mjs > /tmp/qbft.json
-python3 network/generate.py /tmp/besu-net /tmp/qbft.json
-(cd /tmp/besu-net && docker compose up -d)
+# Setelah jaringan Besu lokal hidup
 NET=besu LS=240,60,5 POLL=200 npx hardhat run scripts/measure.ts
-NET_DIR=/tmp/besu-net npx hardhat run scripts/besu-check.ts --network besu
-HARDHAT_IGNITION_CONFIRM_DEPLOYMENT=true npx hardhat ignition deploy ignition/modules/Royalty.ts --network besu
-(cd /tmp/besu-net && docker compose down)
+NET_DIR=../.besu npx hardhat run scripts/besu-check.ts --network besu
 ```
 
 `besu-check.ts` mematikan dan menghidupkan validator, jadi jalankan pada jaringan uji saja.

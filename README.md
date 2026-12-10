@@ -4,20 +4,63 @@
 Sistem distribusi royalti musik berbasis private Ethereum (Hyperledger Besu dengan konsensus QBFT) untuk konsorsium distributor, record label, publisher, dan LMK/MRO. Layanan oracle menarik data pemutaran dari API Digital Service Provider (DSP), lalu mengirimkannya ke smart contract yang memverifikasi tanda tangan DSP, menghitung royalti, dan mengkreditkannya ke saldo setiap penerima (artis, komposer, label, publisher, distributor, dan LMK) sesuai aturan bagi hasil yang berlaku.
 
 ## System Requirements
-Lorem ipsum dolor sit amet
+
+- Node.js 24.15+ dan npm untuk Hardhat, oracle, dan pengujian.
+- Docker dengan Compose untuk jaringan lokal Besu. Empat validator memakai port loopback 18545–18548 dan chain ID 40350.
 
 ## Run
+
+```sh
+npm ci
+```
+
 ### Menjalankan Private Chain
-Lorem ipsum dolor sit amet
+
+```sh
+npm run besu:generate
+docker compose -f .besu/compose.yml up -d
+docker compose -f .besu/compose.yml ps
+```
+
+Tunggu empat validator hidup. RPC distributor berada di `http://127.0.0.1:18545`. Jaringan ini memakai kunci demo untuk uji lokal.
 
 ### Deployment Smart Contract
-Lorem ipsum dolor sit amet
+
+```sh
+npm run contract:deploy
+npm run contract:export
+```
+
+Ignition menyimpan alamat kontrak. Perintah ekspor membuat `smart-contract/deployment.local.json` berisi chain ID, alamat, ABI, dan URL RPC yang bisa dibagikan ke frontend. Salin alamat kontrak ke konfigurasi oracle.
 
 ### Deployment Integrasi Oracle
-Lorem ipsum dolor sit amet
+
+Salin [oracle/.env.example](oracle/.env.example) ke `oracle/.env`. Isi `ROYALTY_CONTRACT_ADDRESS`, `ORACLE_PRIVATE_KEY` dari akun berperan oracle di chain, `DSP_BASE_URL`, dan `DSP_API_KEY`. Alamat RPC dan chain ID sudah memiliki nilai bawaan untuk Besu lokal.
+
+```sh
+npm run contract:build
+npm run oracle:start
+```
+
+Gunakan `npm run oracle:once` untuk satu siklus polling, dan periksa log `batch_result` untuk hash transaksi serta hasil settlement. [Panduan integrasi dan verifikasi lokal](docs/integrasi.md)
 
 ## Demo
-Lorem ipsum dolor sit amet
+
+Jalankan `npm test` untuk melihat pengujian alur dari API DSP fixture ke kredit dan event blockchain. Jalankan `npm run typecheck` untuk memeriksa tipe kode oracle.
+
+- **Frontend dan backend pemutaran** memakai [OpenAPI](docs/openapi.json) untuk katalog dan sesi audio.
+- **Backend pemutaran dan oracle** memakai [OpenAPI](docs/openapi.json) untuk pagination dan batch EIP-712.
+- **Frontend dan blockchain** memakai manifest [skema deployment](docs/deployment.schema.json) dan ABI kontrak. [Panduan frontend](frontend/README.md)
+
+## Struktur Repository
+
+| Direktori | Isi |
+|---|---|
+| `frontend/` | Lokasi aplikasi web dan panduan integrasi ABI, RPC, dan API pemutaran |
+| `smart-contract/` | Solidity, Hardhat, Ignition, konfigurasi Besu, dan tes kontrak serta integrasi |
+| `oracle/` | Layanan polling, validasi, antrean SQLite, dan relay transaksi |
+| `docs/` | OpenAPI, skema deployment, dan panduan integrasi |
+| `artifacts/` | Dokumen tugas besar dan arsip hasil uji kelayakan |
 
 ## Contributors
 ### Kelompok 5
