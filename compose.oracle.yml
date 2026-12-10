@@ -1,0 +1,42 @@
+services:
+  oracle:
+    image: node:24-bookworm-slim
+    working_dir: /app
+    init: true
+    depends_on:
+      - distributor
+    env_file:
+      - ../oracle/.env
+    environment:
+      BESU_RPC_URL: http://distributor:8545
+      ORACLE_DB_PATH: /data/oracle.sqlite
+    volumes:
+      - ../package.json:/project/package.json:ro
+      - ../package-lock.json:/project/package-lock.json:ro
+      - ../oracle/package.json:/project/oracle/package.json:ro
+      - ../oracle/src:/project/oracle/src:ro
+      - ../smart-contract/package.json:/project/smart-contract/package.json:ro
+      - ../smart-contract/artifacts:/project/smart-contract/artifacts:ro
+      - oracle-data:/data
+    networks:
+      - chain
+    command:
+      - sh
+      - -ec
+      - |
+        artifact=smart-contract/artifacts/contracts/RoyaltyDistribution.sol/RoyaltyDistribution.json
+        if [ ! -f "/project/$$artifact" ]; then
+          echo "ABI belum tersedia. Jalankan npm run contract:build dari host." >&2
+          exit 1
+        fi
+        mkdir -p oracle "smart-contract/artifacts/contracts/RoyaltyDistribution.sol"
+        cp /project/package.json /project/package-lock.json .
+        cp /project/oracle/package.json oracle/
+        cp /project/smart-contract/package.json smart-contract/
+        cp "/project/$$artifact" "$$artifact"
+        npm ci --omit=dev --workspace oracle --ignore-scripts --no-audit --no-fund
+        cp -R /project/oracle/src oracle/
+        exec node oracle/src/main.ts
+
+volumes:
+  oracle-data:

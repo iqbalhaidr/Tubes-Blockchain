@@ -44,6 +44,21 @@ npm run oracle:start
 
 Gunakan `npm run oracle:once` untuk satu siklus polling, dan periksa log `batch_result` untuk hash transaksi serta hasil settlement. [Panduan integrasi dan verifikasi lokal](docs/integrasi.md)
 
+#### Menjalankan oracle dengan Docker Compose
+
+Setelah Besu berjalan dan kontrak sudah di-deploy, jalankan `npm run contract:build` untuk menyiapkan ABI. Isi `oracle/.env` seperti di atas. Untuk backend yang berjalan di host Docker Desktop, setel `DSP_BASE_URL=http://host.docker.internal:8080` dan pastikan backend menerima koneksi dari Docker. Jika memakai mirror di host, setel `DSP_MIRROR_URL` dengan hostname yang sama.
+
+```sh
+docker compose -f .besu/compose.yml -f compose.oracle.yml up -d oracle
+docker compose -f .besu/compose.yml -f compose.oracle.yml logs -f oracle
+```
+
+Gunakan kedua file Compose dalam urutan tersebut. Oracle memakai image resmi Node.js, menginstal dependensi saat kontainer mulai, dan menyimpan antrean SQLite pada volume `oracle-data`. Compose mengarahkan RPC ke validator `distributor`. Untuk menghentikan oracle sambil mempertahankan jaringan dan antrean:
+
+```sh
+docker compose -f .besu/compose.yml -f compose.oracle.yml stop oracle
+```
+
 ## Demo
 
 Jalankan `npm test` untuk melihat pengujian alur dari API DSP fixture ke kredit dan event blockchain. Jalankan `npm run typecheck` untuk memeriksa tipe kode oracle.
