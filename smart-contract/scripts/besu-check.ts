@@ -5,7 +5,7 @@ import { CARRY, ROLE, ZERO, dspAccount, id, signBatch, sortShares, type Line } f
 import type { Hex } from "viem";
 
 const NET_DIR = process.env.NET_DIR!;
-const { viem } = await network.connect({ network: "besu" });
+const { viem } = await network.create("besu");
 const pub = await viem.getPublicClient({ pollingInterval: 200 });
 const [admin, oracle, label, r1, r2, r3, oracle2] = await viem.getWalletClients();
 const chainId = await pub.getChainId();

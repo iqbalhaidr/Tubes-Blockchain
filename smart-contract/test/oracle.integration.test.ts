@@ -12,7 +12,7 @@ import { demoKeys } from "../network/demo-accounts.mjs";
 import { CARRY, ROLE, dspAccount, signBatch, sortShares } from "./lib.ts";
 
 const selectedNetwork = process.env.ORACLE_TEST_NETWORK === "besu" ? "besu" : "local";
-const connection = await network.connect({ network: selectedNetwork });
+const connection = await network.create(selectedNetwork);
 const { viem, provider } = connection;
 const client = await viem.getPublicClient({ pollingInterval: 500 });
 const [admin, oracleWallet, label, artist] = await viem.getWalletClients();

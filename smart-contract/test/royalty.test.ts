@@ -4,7 +4,7 @@ import { network } from "hardhat";
 import { getAddress, type Hex } from "viem";
 import { CARRY, DESIGNATED, ROLE, ZERO, dspAccount, id, signBatch, sortShares, type Line } from "./lib.js";
 
-const { viem, networkHelpers } = await network.connect({ network: "local" });
+const { viem, networkHelpers } = await network.create("local");
 const pub = await viem.getPublicClient();
 const wallets = await viem.getWalletClients();
 const [admin, oracle, label, a1, a2, a3, outsider] = wallets;

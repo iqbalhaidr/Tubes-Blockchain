@@ -8,7 +8,7 @@ const NET = process.env.NET ?? "local";
 const LS = (process.env.LS ?? "1,5,20,60,120,240").split(",").map(Number);
 const POLICY = process.env.POLICY === "designated" ? DESIGNATED : CARRY;
 
-const { viem } = await network.connect({ network: NET });
+const { viem } = await network.create(NET);
 const POLL = Number(process.env.POLL ?? 4000);
 const pub = await viem.getPublicClient({ pollingInterval: POLL });
 const wallets = await viem.getWalletClients();
