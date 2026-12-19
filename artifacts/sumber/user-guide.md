@@ -144,13 +144,13 @@ Buka halaman **Admin** dengan akun indeks 0.
 3. **Isi pool DSP.** Pilih DSP dan jumlah unit. Pool berkurang setiap kali royalti dibagikan.
 4. **Akun oracle** (opsional). Beri atau cabut izin akun oracle. Akun indeks 1 sudah memiliki izin sejak deployment.
 
-![Halaman Admin](screenshots/02-admin.png)
+![Halaman Admin](../screenshots/02-admin.png)
 
 ### 5.2 Label, Publisher, atau Distributor
 
 **Mendaftarkan karya.** Buka halaman **Karya**, pilih lagu dari katalog, lalu klik **Kirim transaksi**. `workId` terisi otomatis dan harus sama dengan katalog agar pemutarannya dapat dibayar.
 
-![Halaman Karya](screenshots/03-karya.png)
+![Halaman Karya](../screenshots/03-karya.png)
 
 **Mengajukan aturan bagi hasil.** Buka halaman **Bagi Hasil**:
 
@@ -161,17 +161,17 @@ Buka halaman **Admin** dengan akun indeks 0.
 
 Aturan belum berlaku sampai semua penerima menyetujuinya. Untuk mengubah pembagian, ajukan versi baru. Versi lama tetap dipakai untuk pemutaran sebelum versi baru berlaku.
 
-![Mengajukan aturan bagi hasil](screenshots/04-bagi-hasil.png)
+![Mengajukan aturan bagi hasil](../screenshots/04-bagi-hasil.png)
 
 ### 5.3 Penerima royalti (Artis, Komposer, Label, dan lainnya)
 
 **Menyetujui aturan.** Buka halaman **Bagi Hasil**. Pada kartu *Menunggu persetujuan Anda*, periksa persentasenya, lalu klik **Setujui aturan**. Aturan menjadi *Aktif* setelah penerima terakhir menyetujui. Jika label juga menjadi penerima, label perlu menyetujui pula.
 
-![Aturan yang sudah aktif](screenshots/05-aturan-aktif.png)
+![Aturan yang sudah aktif](../screenshots/05-aturan-aktif.png)
 
 **Memantau royalti.** Halaman **Royalti Saya** menampilkan saldo, grafik pertumbuhan, royalti per karya, dan riwayat setiap kredit. Klik hash transaksi untuk melihat buktinya di blockchain.
 
-![Dasbor royalti artis](screenshots/06-royalti.png)
+![Dasbor royalti artis](../screenshots/06-royalti.png)
 
 ### 5.4 Pendengar
 
@@ -179,17 +179,17 @@ Aturan belum berlaku sampai semua penerima menyetujuinya. Untuk mengubah pembagi
 2. Klik **Putar** pada lagu yang diinginkan.
 3. Pemutaran dihitung setelah lagu diputar minimal 10 detik. Satu kali menekan Putar dihitung paling banyak satu pemutaran.
 
-![Katalog dan pemutar](screenshots/01-katalog.png)
+![Katalog dan pemutar](../screenshots/01-katalog.png)
 
 ### 5.5 Auditor
 
 Halaman **Audit Settlement** menampilkan setiap batch dari oracle. Klik **Rincian** pada satu baris untuk melihat jumlah pemutaran, versi aturan yang dipakai, dan pembagian per penerima. Halaman ini dapat dibuka tanpa wallet.
 
-![Audit settlement](screenshots/07-audit.png)
+![Audit settlement](../screenshots/07-audit.png)
 
 Klik hash transaksi untuk membuka **Detail Transaksi**, yang berisi status, nomor blok, gas, data yang dikirim, dan log event dari blockchain.
 
-![Detail transaksi dan log event](screenshots/08-transaksi.png)
+![Detail transaksi dan log event](../screenshots/08-transaksi.png)
 
 ### 5.6 Operator backend dan oracle
 

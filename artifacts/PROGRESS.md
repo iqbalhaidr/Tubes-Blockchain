@@ -4,23 +4,23 @@ Terakhir diperbarui pada 20 Desember 2026 (timeline W14). Baca berkas ini bersam
 
 ## Peta dokumen
 
-Setiap dokumen hanya punya satu berkas. Ubah berkas ini langsung, jangan membuat versi baru. Versi lama ada di riwayat git (commit `fa17927` dan sebelumnya).
+Setiap dokumen hanya punya satu PDF final di `artifacts/`. Untuk merevisi, ubah teksnya di `sumber/`, lalu buat ulang PDF-nya dengan `uv run --with markdown tools/buat_pdf.py` (paper memerlukan `tectonic`). Jangan membuat versi baru. Versi lama ada di riwayat git (commit `fa17927` dan sebelumnya).
 
 | Kebutuhan | Berkas | Status |
 |---|---|---|
 | Cara menjalankan, menguji, dan mengevaluasi aplikasi | `README.md` di root | Lengkap, tautan video belum diisi |
 | Integrasi antarkomponen dan API | `docs/integrasi.md`, `docs/openapi.json` | Lengkap |
-| Paper | `[Paper] Naskah.md` | Lengkap, 6 halaman IEEE termasuk referensi. `[Paper] Pratinjau IEEE.pdf` adalah hasil cetaknya |
-| User Guide | `[User Guide] Panduan Pengguna.md` | Lengkap, gambar di `screenshots/` |
+| Paper | `[Paper] Laporan - ... .pdf`, sumber `sumber/paper.md` | Final, 6 halaman IEEE termasuk referensi |
+| User Guide | `[User Guide] Laporan - ... .pdf`, sumber `sumber/user-guide.md` | Final, gambar di `screenshots/` |
 | Naskah video | `[Video] Naskah.md` | Lengkap, perkiraan 15 menit, belum direkam |
-| Isi kolom Excel | `[Excel] Isi Kolom.md` | Masih rancangan, perbedaannya dengan implementasi ada di awal berkas |
+| Isi kolom Excel | `[Excel] Laporan - ... .pdf`, sumber `sumber/excel.md` | Final, sesuai implementasi dan hasil evaluasi |
 | Data evaluasi | `evaluasi/` (baca `evaluasi/README.md`) | Selesai |
 | Gambar paper | `diagrams/`, dibuat oleh `tools/figs_final.py` dan `tools/fig_batching.py` | Selesai |
 | Pembagian tugas | `Tugas.md` | Ketiga bagian selesai: A di `frontend/`, B di `backend/`, C di `oracle/` dan `smart-contract/` |
 
-Berkas `... Laporan - Tugas Besar ... .pdf` adalah salinan dokumen tim di Excel dan Google Docs yang diperbarui pengguna. `tools/rounding_check.py` memeriksa sifat kebijakan residu.
+Arsip lama Excel, Paper, dan User Guide milik tim ada di Google Drive. `tools/rounding_check.py` memeriksa sifat kebijakan residu.
 
-**Masih terbuka:** uji manual dengan ekstensi MetaMask asli, rekam video dan isi tautannya di `README.md`, pindahkan dokumen ke Google Docs, sesuaikan Excel dengan implementasi. Bonus tidak dikerjakan atas keputusan pengguna. Commit dilakukan pengguna sendiri.
+**Masih terbuka:** uji manual dengan ekstensi MetaMask asli, rekam video dan isi tautannya di `README.md`, salin isi PDF Excel ke berkas Excel di Teams. Bonus tidak dikerjakan atas keputusan pengguna. Commit dilakukan pengguna sendiri.
 
 ## Mengapa private Ethereum
 
@@ -39,7 +39,7 @@ Pegangan agar semua dokumen tetap konsisten. Jika ada yang berubah, ubah di Exce
 - **Platform:** private Ethereum, Hyperledger Besu 26.11.0, QBFT, 4 validator (Distributor, Label, Publisher, LMK), chain ID 40350, fork Cancun, batas gas blok 100 juta, *allowlist* node.
 - **Smart contract:** Solidity 0.8.38 (`viaIR`, `evmVersion: cancun`), OpenZeppelin 5.6.1, satu kontrak `RoyaltyDistribution` untuk semua karya. Saldo simulasi, tanpa penarikan.
 - **Pengembangan:** Hardhat 3 (`hardhat-toolbox-viem`, Ignition). Wallet MetaMask lewat wagmi. Backend pemutaran menjadi sumber data DSP. Frontend memakai RPC Besu untuk riwayat dan transaksi kontrak.
-- **Pertanyaan penelitian:** RQ1 dan RQ2 usulan Pak Hari (di Excel masih berstatus bisa berubah).
+- **Pertanyaan penelitian:** RQ1 dan RQ2 usulan Pak Hari (sudah menjadi Problem Statement final di Excel).
 - **Deduplikasi dua tingkat:** `batchId`, ditambah kunci `usage` dari `keccak256(workId, dspId, period)`. Ini tambahan dari usulan Pak Hari, karena `batchId` saja tidak menangkap data sama dengan ID baru.
 - **Versi aturan:** *append-only*, dipilih dari periode pemutaran (bukan waktu batch tiba), aktif setelah disetujui semua penerima, tidak bisa berlaku surut.
 - **Periode:** `uint32`, jam sejak Unix epoch UTC. Periode masa depan ditolak.
@@ -51,7 +51,8 @@ Pegangan agar semua dokumen tetap konsisten. Jika ada yang berubah, ubah di Exce
 ## Menunggu keputusan tim
 
 1. Sampaikan perubahan platform ke Pak Hari atau asisten jika belum. Spesifikasi membolehkan platform apa pun, tetapi proposal lama menyebut Fabric.
-2. Koreksi Excel: F-02, NF-02, kolom Blockchain Use Case, F-07 sampai F-09, dan kata "instan" pada Short Description. Rincian ada di catatan akhir `[Excel] Isi Kolom.md`.
+2. Judul di kolom Title Excel (yang diajukan ke dosen) berbeda dengan judul paper. Pastikan ini boleh, atau samakan.
+3. Periksa bagian Team Contribution di Excel. Isinya disusun dari riwayat commit dan `Tugas.md`.
 
 ## Hasil verifikasi fakta
 
@@ -68,7 +69,7 @@ Dicek langsung pada 5 dan 6 November 2026.
 - EIP-7825 membatasi gas per transaksi 16.777.216 sejak Osaka; dihindari dengan fork Cancun. Default `--rpc-max-logs-range` adalah 5000 blok.
 - Jadwal gas (`Gsset` 20000, `Gcoldsload` 2100, `Gwarmaccess` 100) dari Yellow Paper versi Shanghai.
 - OWASP Smart Contract Top 10 edisi 2026 adalah yang ditautkan spesifikasi (`scs.owasp.org/sctop10`).
-- Metadata referensi dari Crossref dan OpenAlex. Rincian mana yang sudah dibaca penuh ada di catatan akhir `[Paper] Naskah.md`.
+- Metadata referensi dari Crossref dan OpenAlex. Rincian mana yang sudah dibaca penuh ada di catatan akhir `sumber/paper.md`.
 
 ## Log sesi
 
@@ -91,3 +92,4 @@ Nama berkas versi lama (v1, v2, v3, REVISI) di log ini sudah digabung atau dihap
 - Dependensi `ws`, `tmp`, dan `zod` dinaikkan karena `npm audit`. Sisa temuan berasal dari `zod` versi lama milik Hardhat.
 - Tes akhir lolos: kontrak 20, oracle 6, backend 6, typecheck, dan build frontend. Jaringan dan data uji sudah dihapus, berkas `.env` lokal dibiarkan.
 - Dokumen dirapikan menjadi satu berkas per deliverable atas permintaan pengguna. Excel v2 dan v3 digabung, sedangkan versi Fabric, draf lama, gambar lama, dan prototipe dihapus.
+- Tiga PDF laporan diganti versi final atas permintaan pengguna. Excel disusun ulang: kolom Blockchain Use Case, Events, Oracle, dan Evaluation diisi, F-02 dan NF-02 dikoreksi, F-07 sampai F-09 ditambahkan.

@@ -62,7 +62,7 @@ Sistem dioperasikan konsorsium empat organisasi: distributor, *record label*, *p
 
 Gambar 1 menunjukkan komponen sistem. Setiap organisasi mengoperasikan satu validator Hyperledger Besu dengan konsensus QBFT. QBFT memerlukan sedikitnya empat validator agar toleran terhadap kegagalan Bizantin, memerlukan minimal dua pertiga validator aktif untuk membuat blok, dan memiliki finalitas instan [16]. Hanya *node* pada *allowlist* yang dapat bergabung, dan seluruh data settlement dapat dibaca semua anggota. Gas tetap dihitung EVM [17] walaupun koin jaringan ini tidak bernilai uang, sehingga menjadi ukuran *overhead* yang deterministik.
 
-![Gambar 1. Arsitektur sistem](diagrams/fig1-arsitektur-final.png)
+![Gambar 1. Arsitektur sistem](../diagrams/fig1-arsitektur-final.png)
 
 ### C. Frontend dan Integrasi Wallet
 
@@ -111,7 +111,7 @@ Oracle (Node.js) melakukan *polling* berkala ke `GET /v1/batches?after={cursor}&
 
 `period` adalah jumlah jam sejak *Unix epoch* (UTC). Tanda tangan mengikuti EIP-712 [20] dengan *domain* yang memuat `chainId` dan alamat kontrak, sehingga tidak dapat dipakai ulang di jaringan atau kontrak lain. Oracle memvalidasi skema dan tanda tangan, menyimpan batch dan kursor ke SQLite dalam satu transaksi database, menyimulasikan panggilan, lalu mengirim `submitBatch` satu per satu. Kegagalan API ditangani dengan tiga kali *retry* ber-*exponential backoff*, *circuit breaker* 60 detik setelah lima kegagalan, dan URL cadangan. Batch dapat terkirim lebih dari sekali, misalnya setelah oracle *crash*, tetapi kontrak memastikan efeknya tetap satu kali (Gambar 2).
 
-![Gambar 2. Alur settlement: pengiriman at-least-once dengan kontrak idempoten](diagrams/fig2-settlement-final.png)
+![Gambar 2. Alur settlement: pengiriman at-least-once dengan kontrak idempoten](../diagrams/fig2-settlement-final.png)
 
 Risiko manipulasi oracle [21] ditangani berlapis. Oracle yang disusupi tidak dapat mengubah angka karena kontrak memverifikasi tanda tangan DSP, akun tanpa peran ORACLE tidak dapat mengirim batch, dan nilai yang tidak wajar dibatasi `maxPlaysPerLine`. Median multi-oracle yang lazim pada *price feed* [21] tidak diterapkan karena DSP adalah satu-satunya sumber data.
 
@@ -153,7 +153,7 @@ Beban tetap 240 baris (5 karya × 48 jam) diselesaikan dengan ukuran batch L yan
 | 120 | 2 | 49.486 | 99 | 2,04 | 1,03 | 4,1 |
 | 240 | 1 | 48.405 | 97 | 2,17 | 1,09 | 2,2 |
 
-![Gambar 3. Gas per baris terukur dan waktu tunggu baris pertama menurut ukuran batch](diagrams/fig3-batching.png)
+![Gambar 3. Gas per baris terukur dan waktu tunggu baris pertama menurut ukuran batch](../diagrams/fig3-batching.png)
 
 Tabel IV dan Gambar 3 menunjukkan tiga hal. Pertama, gas per baris turun 78% dari L = 1 ke L = 240 karena biaya tetap transaksi, verifikasi tanda tangan, dan pencatatan batch ditanggung bersama. Penurunan terbesar terjadi sampai L = 20, sedangkan dari L = 60 ke L = 240 penurunannya tinggal 6%. Kedua, latensi per transaksi hampir seluruhnya ditentukan waktu blok, dan hanya naik sekitar 0,2 detik pada transaksi terbesar (11,6 juta gas). Karena oracle mengirim secara serial, manfaat utamanya terlihat pada waktu total, yaitu dari 479,8 menjadi 2,2 detik. Ketiga, batch besar menunda baris pertama. Pada laju lima baris per jam, L = 60 menunggu 11,8 jam, L = 120 hampir satu hari, dan L = 240 hampir dua hari. Jadi, untuk beban ini, L antara 20 dan 60 memberi sebagian besar penghematan dengan penundaan di bawah setengah hari.
 
@@ -229,7 +229,7 @@ Pengembangan selanjutnya meliputi ukuran batch adaptif yang hanya menggabungkan 
 
 Bagian ini tidak ikut disalin ke paper.
 
-- Berkas ini adalah sumber utama paper. `[Paper] Pratinjau IEEE.pdf` hanya hasil cetaknya untuk memeriksa tata letak, dibuat dengan `tools/paper_to_ieee.py` lalu `tectonic`. Buat ulang jika naskah berubah.
+- Berkas ini adalah sumber `[Paper] Laporan ... .pdf`. Setelah mengubahnya, buat ulang PDF dengan `tools/buat_pdf.py`.
 - Angka pada Tabel III, Tabel IV, dan Gambar 3 berasal dari `artifacts/evaluasi/`. Jika evaluasi dijalankan ulang, gas tetap sama, sedangkan latensi dapat sedikit bergeser.
 - Uji antarmuka memakai penyedia *wallet* tiruan. Setelah tim mencoba dengan ekstensi MetaMask asli, kalimat terakhir bagian Implementasi A boleh diperbarui.
 - Referensi [5], [6], [7], [11]–[15], dan [19] baru dibaca sampai tingkat abstrak. Periksa lagi sebelum dikumpulkan. [6] hanya dari potongan abstrak karena berbayar.
