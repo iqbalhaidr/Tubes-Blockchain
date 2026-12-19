@@ -1,7 +1,7 @@
 // Penyiapan bersama untuk skrip evaluasi: kontrak, partisipan, DSP, pool, lima karya, dan aturannya.
 import { network } from "hardhat";
 import type { Hex } from "viem";
-import { CARRY, DESIGNATED, ROLE, ZERO, dspAccount, id, sortShares } from "../test/lib.js";
+import { CARRY, DESIGNATED, ROLE, ZERO, dspAccount, id, sortShares } from "./lib.js";
 
 const POLL = Number(process.env.POLL ?? 200);
 export const NET = process.env.NET ?? "local";

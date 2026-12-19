@@ -94,3 +94,13 @@ Nama berkas versi lama (v1, v2, v3, REVISI) di log ini sudah digabung atau dihap
 - Tes akhir lolos: kontrak 20, oracle 6, backend 6, typecheck, dan build frontend. Jaringan dan data uji sudah dihapus, berkas `.env` lokal dibiarkan.
 - Dokumen dirapikan menjadi satu berkas per deliverable atas permintaan pengguna. Excel v2 dan v3 digabung, sedangkan versi Fabric, draf lama, gambar lama, dan prototipe dihapus.
 - Tiga PDF laporan diganti versi final atas permintaan pengguna. Excel disusun ulang: kolom Blockchain Use Case, Events, Oracle, dan Evaluation diisi, F-02 dan NF-02 dikoreksi, F-07 sampai F-09 ditambahkan.
+
+**20 Desember 2026 (audit spesifikasi wajib).**
+
+- Clone baru diuji mengikuti README dan User Guide pada jaringan Besu empat validator yang baru. Skenario lengkap dijalankan dengan ekstensi MetaMask 13.61.1 asli di Chromium 161: artis 60, label 40, dan pengiriman ulang berstatus `DUPLICATE`.
+- Bug diperbaiki di `frontend/src/lib/tx.tsx`: transaksi pertama gagal (error 4100) setelah jaringan Besu ditambahkan lewat aplikasi, karena MetaMask memberi izin akun per jaringan. Aplikasi sekarang meminta izin sekali lagi lalu mengulang transaksi.
+- `smart-contract/test/lib.ts` dipindah ke `scripts/lib.ts` karena ikut terhitung sebagai tes. Jumlah tes kontrak dan integrasi yang benar 19, bukan 20. Paper dan Excel dikoreksi.
+- Langkah MetaMask di User Guide, README, dan naskah disesuaikan dengan tampilan aslinya. `docs/integrasi.md` disamakan ke tarif 100. Ketiga PDF dibuat ulang (paper tetap 6 halaman).
+- `scripts/evaluate.ts` dijalankan ulang di Besu. Hasil pemeriksaan Python identik dengan `evaluasi/e1-e3-pemeriksaan-python.csv`. E2, kegagalan validator, dan Slither tidak diulang.
+- Batasan yang belum diperbaiki: jika aturan diajukan dengan waktu mulai yang terlalu jauh di depan, aturan berikutnya tidak bisa mulai lebih awal dari itu, walaupun aturan pertama belum disetujui. Periksa tanggal sebelum mengajukan aturan.
+- Tidak ada commit.

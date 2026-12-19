@@ -1,6 +1,6 @@
 // Evaluasi E2: gas dan latensi submitBatch untuk 240 baris (5 karya x 48 jam) pada berbagai ukuran batch.
 //   NET=local|besu LS=1,5,20,60,120,240 REPS=5 POLICY=carry|designated npx hardhat run scripts/measure.ts
-import { id, signBatch, type Line } from "../test/lib.js";
+import { id, signBatch, type Line } from "./lib.js";
 import { DSP, NET, WORK_IDS, chainId, generator, oracle, pub, setup } from "./setup.js";
 
 const LS = (process.env.LS ?? "1,5,20,60,120,240").split(",").map(Number);

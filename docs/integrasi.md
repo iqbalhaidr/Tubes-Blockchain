@@ -45,9 +45,9 @@ const item = { batch, signature };
 
 1. Gunakan perintah di [README](../README.md) untuk menyalakan Besu dan deploy kontrak. Kunci demo sudah didanai di genesis. Indeks `0` berperan sebagai admin dan indeks `1` sebagai oracle.
 2. Jalankan `node smart-contract/network/demo-accounts.mjs 1 --key` secara lokal untuk mengisi `ORACLE_PRIVATE_KEY` di `oracle/.env`. Untuk alamat publik suatu akun, jalankan perintah dengan indeksnya tanpa flag `--key`. Kunci demo ini untuk chain uji lokal.
-3. Daftarkan DSP dan signer-nya lewat `registerDsp`, isi pool melalui `fundPool`, dan aktifkan aturan karya dengan persetujuan seluruh penerima. Untuk demo, gunakan tarif 1 unit dan aturan 60/40.
+3. Daftarkan DSP dan signer-nya lewat `registerDsp`, isi pool melalui `fundPool`, dan aktifkan aturan karya dengan persetujuan seluruh penerima. Untuk demo, gunakan tarif 100 unit dan aturan 60/40.
 4. Jalankan backend pemutaran dengan `npm run backend:start`, lalu mulai oracle dengan `npm run oracle:start`. Setel `POLL_INTERVAL_MS=2000` di `oracle/.env` jika perlu siklus lebih cepat saat demo.
-5. Buat satu batch bertanda tangan dengan 100 pemutaran untuk periode yang dicakup aturan. Cari log `batch_result` dengan `state=SETTLED` dan `transactionHash`. Pada UI atau RPC, saldo awal nol akan menjadi 60 dan 40 unit simulasi. Kirim lagi batch yang sama untuk memeriksa deduplikasi.
+5. Putar satu lagu minimal 10 detik, lalu terbitkan batch-nya dengan `npm run backend:publish -- IDA012600001`. Cari log `batch_result` dengan `state=SETTLED` dan `transactionHash`. Pada UI atau RPC, saldo awal nol akan menjadi 60 dan 40 unit simulasi. Untuk memeriksa deduplikasi, jalankan `npm run oracle:once` dengan `ORACLE_DB_PATH` ke berkas baru. Batch yang sama akan berstatus `DUPLICATE`.
 
 Oracle menyimpan kursor, payload, status, dan receipt di `oracle/data/oracle.sqlite` secara bawaan. Jalankan satu proses oracle untuk akun pengirim dan database yang sama. Jika koneksi terputus, jalankan ulang dengan konfigurasi dan database semula agar oracle bisa memeriksa receipt atau mengirim kembali transaksi bertanda tangan yang sama. Gunakan file database baru saat memulai jaringan demo baru.
 

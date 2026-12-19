@@ -20,7 +20,8 @@ Perkiraan durasi 15 menit, dihitung dari jumlah kata dengan kecepatan bicara san
 - [ ] Mulai dari jaringan kosong (User Guide bagian 7), lalu jalankan Besu, backend, oracle, dan frontend.
 - [ ] Setel `POLL_INTERVAL_MS=2000` di `oracle/.env`.
 - [ ] Buat tiga profil browser bermetaMask: Admin (indeks 0), Label (indeks 4), Artis (indeks 2). Dengan begitu tidak perlu berganti akun saat merekam.
-- [ ] Siapkan jendela keempat tanpa wallet untuk pendengar.
+- [ ] Di setiap profil, hubungkan MetaMask dan tutup iklan atau pop-up-nya sebelum merekam. Untuk profil Admin, putuskan lagi agar proses menghubungkan terlihat di video.
+- [ ] Siapkan jendela keempat tanpa wallet untuk pendengar. Pakai Google Chrome, dan pastikan suara lagu langsung terdengar.
 - [ ] Atur terminal agar log backend dan log oracle terlihat berdampingan, dengan huruf besar.
 - [ ] Salin alamat artis, label, dan `signer` ke catatan agar tinggal ditempel.
 - [ ] **Jangan mulai demo pada menit ke-55 sampai ke-59.** Jika jam berganti di tengah demo, batch terbit otomatis sebelum perintah manual dijalankan.
@@ -119,9 +120,9 @@ Sekarang kita lihat sistemnya berjalan.
 
 **Luqman:** Ini empat validator Besu kami yang sedang berjalan. Di sebelahnya ada log backend dan log oracle.
 
-[Browser Admin, halaman Admin. Klik Hubungkan MetaMask, setujui, lalu ganti ke jaringan Besu]
+[Browser Admin, halaman Admin. Klik Hubungkan MetaMask, klik Connect, lalu Confirm saat MetaMask menawarkan jaringan Besu]
 
-**Julius:** Saya masuk sebagai admin. Aplikasi mendeteksi MetaMask masih di jaringan lain, jadi saya klik tombol ini untuk pindah ke jaringan Besu kami.
+**Julius:** Saya masuk sebagai admin. Aplikasi langsung meminta MetaMask menambahkan jaringan Besu kami, jadi saya setujui.
 
 [Daftarkan partisipan artis, setujui di MetaMask. Tunjukkan status simulasi → menunggu MetaMask → menunggu blok → berhasil. Ulangi untuk label]
 

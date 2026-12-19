@@ -9,14 +9,14 @@ Deadline 24 Desember 2026 (tentatif). Centang `[x]` jika selesai. Pembagian nama
 
 ## 2. Coba aplikasi dengan MetaMask asli (semua, paling penting)
 
-Alur ini baru diuji dengan wallet tiruan, belum dengan ekstensi MetaMask.
+Alur ini sudah lolos uji otomatis dengan ekstensi MetaMask 13.61.1 asli (audit 20 Desember 2026, lihat `PROGRESS.md`). Tim tetap perlu mencobanya sendiri di browser yang dipakai merekam.
 
 - [ ] Ikuti User Guide bagian 2 dan 3 sampai halaman katalog terbuka.
 - [ ] Impor akun indeks 0 (Admin), 2 (Artis), dan 4 (Label) ke MetaMask (bagian 4).
-- [ ] Pastikan tombol **Tambah / ganti ke jaringan Besu** berfungsi.
+- [x] Pastikan tombol **Tambah / ganti ke jaringan Besu** berfungsi.
 - [ ] Jalankan skenario di bagian 6. Hasil yang benar: saldo artis 60 dan label 40.
-- [ ] Cocokkan nama menu MetaMask di User Guide bagian 4 dan 7 dengan tampilan aslinya.
-- [ ] Jika berhasil, perbarui kalimat terakhir bagian Implementation and Evaluation A di `sumber/paper.md`, yang masih menyebut penyedia wallet tiruan, lalu buat ulang PDF.
+- [x] Cocokkan nama menu MetaMask di User Guide bagian 4 dan 7 dengan tampilan aslinya.
+- [x] Perbarui kalimat terakhir bagian Implementation and Evaluation A di `sumber/paper.md`, lalu buat ulang PDF.
 - [ ] Coba pemasangan dari clone baru di laptop anggota lain, supaya terbukti bisa dijalankan orang lain.
 
 ## 3. Periksa dokumen

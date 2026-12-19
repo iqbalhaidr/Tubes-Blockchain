@@ -88,7 +88,7 @@ Salin [frontend/.env.example](frontend/.env.example) ke `frontend/.env`.
 npm run frontend:dev
 ```
 
-Buka `http://127.0.0.1:5173`, hubungkan MetaMask, lalu pilih **Tambah / ganti ke jaringan Besu**. Gunakan `npm run frontend:build` dan `npm run frontend:preview` untuk build produksi. [Panduan frontend](frontend/README.md)
+Buka `http://127.0.0.1:5173`, hubungkan MetaMask, lalu setujui penambahan jaringan Besu. Jika tawaran itu tertutup, pilih **Tambah / ganti ke jaringan Besu**. Gunakan `npm run frontend:build` dan `npm run frontend:preview` untuk build produksi. [Panduan frontend](frontend/README.md)
 
 ## Demo
 

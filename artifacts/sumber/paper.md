@@ -119,7 +119,7 @@ Risiko manipulasi oracle [21] ditangani berlapis. Oracle yang disusupi tidak dap
 
 ### A. Implementasi dan Lingkungan Uji
 
-Kontrak ditulis dengan Solidity 0.8.38 dan OpenZeppelin 5.6.1, dikompilasi untuk EVM Cancun dengan optimisasi dan `viaIR`, lalu dipasang melalui Hardhat Ignition. Backend dan oracle memakai Node.js, TypeScript, dan SQLite. Pengujian dilakukan pada satu laptop (Intel Core Ultra 7 155H, RAM 15 GB) yang menjalankan empat validator Besu 26.11.0 dalam Docker dengan waktu blok 2 detik. Seluruh alur juga dicoba melalui antarmuka web di Chrome: satu pemutaran bertarif 100 unit dengan aturan 60/40 menghasilkan kredit 60 dan 40 unit beserta event-nya. Pada uji otomatis ini MetaMask digantikan penyedia *wallet* tiruan yang menandatangani dengan kunci akun uji.
+Kontrak ditulis dengan Solidity 0.8.38 dan OpenZeppelin 5.6.1, dikompilasi untuk EVM Cancun dengan optimisasi dan `viaIR`, lalu dipasang melalui Hardhat Ignition. Backend dan oracle memakai Node.js, TypeScript, dan SQLite. Pengujian dilakukan pada satu laptop (Intel Core Ultra 7 155H, RAM 15 GB) yang menjalankan empat validator Besu 26.11.0 dalam Docker dengan waktu blok 2 detik. Seluruh alur juga dijalankan melalui antarmuka web di Chromium dengan ekstensi MetaMask 13.61.1 dan akun uji: satu pemutaran bertarif 100 unit dengan aturan 60/40 menghasilkan kredit 60 dan 40 unit beserta event-nya.
 
 ### B. Ketepatan Settlement (RQ1)
 
@@ -161,7 +161,7 @@ Tabel IV dan Gambar 3 menunjukkan tiga hal. Pertama, gas per baris turun 78% dar
 
 Oracle diuji dengan 20 batch pada setiap skenario gangguan. Saat API acak mengembalikan galat 5xx, mengirim JSON rusak, atau alamat utamanya mati sehingga URL cadangan dipakai, seluruh batch tetap terselesaikan dan saldonya cocok. Saat API mati 60 detik, tidak ada transaksi yang terkirim selama gangguan, dan batch pertama terselesaikan pada detik ke-71,8. Di sisi jaringan, satu validator mati tidak menghentikan settlement (latensi 4,7 detik). Dengan dua validator mati, jaringan berhenti membuat blok tanpa mengubah saldo, lalu transaksi yang tertunda masuk blok 67,8 detik setelah validator dihidupkan. Log event pada keempat validator identik.
 
-Ke-20 tes kontrak dan integrasi serta 12 tes oracle dan backend lolos, dengan cakupan baris kontrak 97,6%. Tes mencakup akses oleh peran yang salah, masukan tidak valid, tanda tangan dari kontrak atau jaringan lain, dan nilai maksimum, mengikuti OWASP Smart Contract Top 10 [18]. Analisis Slither 0.11.6 [19] menghasilkan 0 temuan tingkat tinggi, 9 menengah, dan 4 rendah. Setelah ditinjau, temuan tersebut tidak dapat dieksploitasi pada desain ini: variabel lokal yang memang bernilai awal nol, nilai balik yang sengaja diabaikan, dan pembandingan waktu blok berskala jam. Kontrak tidak melakukan panggilan eksternal dan tidak memakai *proxy*, sehingga risiko *reentrancy* dan *upgradeability* tidak berlaku.
+Ke-19 tes kontrak dan integrasi serta 12 tes oracle dan backend lolos, dengan cakupan baris kontrak 97,6%. Tes mencakup akses oleh peran yang salah, masukan tidak valid, tanda tangan dari kontrak atau jaringan lain, dan nilai maksimum, mengikuti OWASP Smart Contract Top 10 [18]. Analisis Slither 0.11.6 [19] menghasilkan 0 temuan tingkat tinggi, 9 menengah, dan 4 rendah. Setelah ditinjau, temuan tersebut tidak dapat dieksploitasi pada desain ini: variabel lokal yang memang bernilai awal nol, nilai balik yang sengaja diabaikan, dan pembandingan waktu blok berskala jam. Kontrak tidak melakukan panggilan eksternal dan tidak memakai *proxy*, sehingga risiko *reentrancy* dan *upgradeability* tidak berlaku.
 
 ## Discussion
 
@@ -231,6 +231,6 @@ Bagian ini tidak ikut disalin ke paper.
 
 - Berkas ini adalah sumber `[Paper] Laporan ... .pdf`. Setelah mengubahnya, buat ulang PDF dengan `tools/buat_pdf.py`.
 - Angka pada Tabel III, Tabel IV, dan Gambar 3 berasal dari `artifacts/evaluasi/`. Jika evaluasi dijalankan ulang, gas tetap sama, sedangkan latensi dapat sedikit bergeser.
-- Uji antarmuka memakai penyedia *wallet* tiruan. Setelah tim mencoba dengan ekstensi MetaMask asli, kalimat terakhir bagian Implementasi A boleh diperbarui.
+- Uji antarmuka pada 20 Desember 2026 memakai ekstensi MetaMask 13.61.1 asli di Chromium 161 pada jaringan Besu empat validator yang baru.
 - Referensi [5], [6], [7], [11]–[15], dan [19] baru dibaca sampai tingkat abstrak. Periksa lagi sebelum dikumpulkan. [6] hanya dari potongan abstrak karena berbayar.
 - [3], [9], dan [10] terbit di jurnal yang kurang dikenal, tetapi paling dekat dengan topik atau konteks Indonesia. Angka dari [3] sengaja tidak dikutip karena bersumber sekunder.

@@ -114,10 +114,11 @@ Buka `http://127.0.0.1:5173`. Indikator hijau "Besu · blok #…" di kiri atas m
 ## 4. Menyiapkan MetaMask
 
 1. Ambil kunci akun demo. Contoh untuk admin: `node smart-contract/network/demo-accounts.mjs 0 --key`.
-2. Di MetaMask, buka menu akun, pilih tambah akun, lalu impor kunci privat tersebut.
+2. Di MetaMask, buka menu akun, pilih **Add wallet**, lalu **Import an account**. Tempel kunci privat dan klik **Import**. Jangan pilih *Add account*, karena pilihan itu membuat akun baru.
 3. Ulangi untuk akun lain yang diperlukan.
-4. Di aplikasi, klik **Hubungkan MetaMask**.
-5. Jika muncul peringatan jaringan, klik **Tambah / ganti ke jaringan Besu** dan setujui di MetaMask.
+4. Di aplikasi, klik **Hubungkan MetaMask**, lalu klik **Connect** di MetaMask.
+5. MetaMask menawarkan penambahan jaringan *Besu Konsorsium Royalti*. Klik **Confirm**. Jika tawaran itu tertutup, klik **Tambah / ganti ke jaringan Besu** di aplikasi.
+6. Pada transaksi pertama, MetaMask dapat meminta **Connect** sekali lagi untuk jaringan yang baru ditambahkan. Setujui, lalu konfirmasi transaksinya.
 
 | Indeks | Peran pada contoh panduan ini |
 |---|---|
@@ -127,7 +128,7 @@ Buka `http://127.0.0.1:5173`. Indikator hijau "Besu · blok #…" di kiri atas m
 | 4 | Label |
 | 11 | Penanda tangan batch milik backend (tidak perlu diimpor) |
 
-Untuk berganti peran, ganti akun aktif di MetaMask. Peran akun tampil di kanan atas aplikasi.
+Untuk berganti peran, ganti akun aktif di MetaMask, lalu klik **Connect** di bagian bawah MetaMask jika akun itu berstatus *Not connected*. Peran akun tampil di kanan atas aplikasi.
 
 > **Peringatan.** Kunci demo bersifat publik dan hanya untuk jaringan lokal. Jangan pernah mengirim aset nyata ke akun tersebut.
 
@@ -235,7 +236,7 @@ docker compose -f .besu/compose.yml down
 rm -rf .besu smart-contract/ignition/deployments oracle/data backend/data
 ```
 
-Ulangi dari bagian 2.3, perbarui alamat kontrak di `backend/.env` dan `oracle/.env`, dan hapus data aktivitas akun di pengaturan lanjutan MetaMask agar nomor transaksi (*nonce*) kembali sesuai.
+Ulangi dari bagian 2.3, perbarui alamat kontrak di `backend/.env` dan `oracle/.env`, dan hapus data aktivitas setiap akun di MetaMask (**Settings → Developer tools → Delete activity and nonce data**) agar nomor transaksi (*nonce*) kembali sesuai.
 
 ## 8. Masalah yang Sering Muncul
 
@@ -243,11 +244,12 @@ Ulangi dari bagian 2.3, perbarui alamat kontrak di `backend/.env` dan `oracle/.e
 |---|---|
 | "RPC Besu tidak terjangkau" | Jaringan belum hidup. Periksa `docker compose -f .besu/compose.yml ps` |
 | "Kontrak tidak ditemukan di RPC" | Alamat kontrak lama. Ulangi `contract:export` dan `frontend:sync` |
+| Peran di kanan atas tidak berubah setelah ganti akun | Akun itu belum terhubung. Klik **Connect** di bagian bawah MetaMask |
 | Katalog tidak dapat dimuat | Backend belum berjalan, atau `PLAYBACK_API_URL` salah |
 | Log oracle `HTTP_401` | `DSP_API_KEY` di backend dan oracle berbeda |
 | `QUARANTINED` dengan alasan `NoActiveRule` | Karya belum terdaftar atau aturannya belum aktif. Batch itu tidak dikirim ulang, jadi aktifkan aturan sebelum jam pemutaran berikutnya |
 | `QUARANTINED` dengan alasan `BadSignature` | Alamat `signer` yang didaftarkan, atau alamat kontrak di `backend/.env`, tidak sesuai |
 | `QUARANTINED` dengan alasan `PoolInsufficient` | Pool DSP habis. Admin perlu mengisinya sebelum batch berikutnya |
 | `DatabaseScopeMismatch` saat oracle dimulai | Database milik jaringan lama. Hapus `oracle/data/` |
-| Transaksi MetaMask tertahan setelah jaringan diulang | Hapus data aktivitas akun di pengaturan lanjutan MetaMask |
+| Transaksi MetaMask tertahan setelah jaringan diulang | Di MetaMask, buka **Settings → Developer tools → Delete activity and nonce data** |
 | `backend:publish` menampilkan "Tidak ada batch baru" | Belum ada pemutaran yang memenuhi 10 detik, atau karya sudah diterbitkan pada jam ini |

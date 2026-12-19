@@ -1,6 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import type { ContractFunctionArgs, ContractFunctionName, Hex } from "viem";
+import {
+  BaseError, UnauthorizedProviderError,
+  type ContractFunctionArgs, type ContractFunctionName, type EIP1193Provider, type Hex,
+} from "viem";
 import { useConnection, useWriteContract } from "wagmi";
 import { royaltyAbi } from "../contract/abi";
 import { useApp } from "./app";
@@ -34,7 +37,7 @@ let nextId = 1;
 
 export function TxProvider({ children }: { children: ReactNode }) {
   const { client, config, logs, chain } = useApp();
-  const { address, chainId } = useConnection();
+  const { address, chainId, connector } = useConnection();
   const { mutateAsync: writeContract } = useWriteContract();
   const queryClient = useQueryClient();
   const [entries, setEntries] = useState<TxEntry[]>([]);
@@ -66,11 +69,20 @@ export function TxProvider({ children }: { children: ReactNode }) {
       await client.simulateContract(request);
       const gas = await client.estimateContractGas(request);
       set({ status: "signing" });
-      const hash = await writeContract({
+      const submit = () => writeContract({
         ...(request as object),
         chainId: chain.id,
         gas: (gas * 12n) / 10n,
       } as never);
+      const hash = await submit().catch(async (error: unknown) => {
+        // MetaMask memberi izin akun per jaringan. Jaringan Besu yang baru ditambahkan lewat aplikasi belum
+        // mendapat izin itu (error 4100), jadi minta izin akun sekali lagi lalu ulangi transaksinya.
+        const unauthorized = error instanceof BaseError && error.walk((e) => e instanceof UnauthorizedProviderError);
+        if (!unauthorized || !connector) throw error;
+        const provider = await connector.getProvider() as EIP1193Provider;
+        await provider.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+        return submit();
+      });
       set({ status: "pending", hash });
       const receipt = await client.waitForTransactionReceipt({ hash, pollingInterval: 1_000 });
       set({
@@ -85,7 +97,7 @@ export function TxProvider({ children }: { children: ReactNode }) {
       set({ status: "error", error: describeError(error) });
     }
     return current;
-  }, [address, chainId, config, client, chain.id, writeContract, logs, queryClient, update]);
+  }, [address, chainId, connector, config, client, chain.id, writeContract, logs, queryClient, update]);
 
   const value = useMemo(() => ({ entries, send, clear: () => setEntries([]) }), [entries, send]);
   return <TxContext.Provider value={value}>{children}</TxContext.Provider>;

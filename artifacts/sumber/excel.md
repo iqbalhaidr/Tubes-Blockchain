@@ -236,7 +236,7 @@ Batching menurunkan gas per baris sampai 78%, tetapi manfaatnya kecil di atas 60
 | Akses jaringan (NF-01) | Node di luar allowlist tidak mendapat peer dan tidak menerima blok. |
 | Jejak audit (NF-04) | Log event dari keempat validator identik. |
 | Waktu distribusi (NF-05) | Batch terbit setiap jam, sehingga royalti terkredit sekitar satu jam setelah pemutaran, jauh di bawah satu hari. |
-| Keamanan | 20 tes kontrak dan integrasi serta 12 tes oracle dan backend lolos, dengan cakupan baris kontrak 97,6%. Slither: 0 temuan tingkat tinggi. |
+| Keamanan | 19 tes kontrak dan integrasi serta 12 tes oracle dan backend lolos, dengan cakupan baris kontrak 97,6%. Slither: 0 temuan tingkat tinggi. |
 | Alur lengkap (F-01 sampai F-06) | Satu pemutaran bertarif 100 unit dengan aturan 60/40 menghasilkan kredit 60 dan 40 unit di Web DApp. |
 
 Keterbatasan: seluruh validator berjalan pada satu mesin, dataset evaluasi bersifat sintetis, dan hanya ada satu DSP.

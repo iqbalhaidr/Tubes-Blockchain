@@ -2,7 +2,7 @@
 // Skrip ini mematikan dan menghidupkan validator, jadi jalankan hanya pada jaringan uji.
 import { execSync } from "node:child_process";
 import { network } from "hardhat";
-import { CARRY, ROLE, ZERO, dspAccount, id, signBatch, sortShares, type Line } from "../test/lib.js";
+import { CARRY, ROLE, ZERO, dspAccount, id, signBatch, sortShares, type Line } from "./lib.js";
 import type { Hex } from "viem";
 
 const NET_DIR = process.env.NET_DIR!;

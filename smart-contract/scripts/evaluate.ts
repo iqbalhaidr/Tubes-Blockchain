@@ -10,7 +10,7 @@ import { createOracle } from "../../oracle/src/oracle.ts";
 import { openStore } from "../../oracle/src/store.ts";
 import { batchFeed, fixtureApiKey, serve, temporaryQueue } from "../../oracle/test/fixture.ts";
 import { demoKeys } from "../network/demo-accounts.mjs";
-import { id, signBatch } from "../test/lib.js";
+import { id, signBatch } from "./lib.js";
 import {
   DSP, NET, WORK_IDS, chainId, generator, oracle, oracle2, provider, pub, recipients, sendAll, setup, type Rule,
 } from "./setup.js";

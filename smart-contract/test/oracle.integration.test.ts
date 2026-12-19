@@ -9,7 +9,7 @@ import { createOracle } from "../../oracle/src/oracle.ts";
 import { openStore, type Store } from "../../oracle/src/store.ts";
 import { batchFeed, fixtureApiKey, serve, temporaryQueue } from "../../oracle/test/fixture.ts";
 import { demoKeys } from "../network/demo-accounts.mjs";
-import { CARRY, ROLE, dspAccount, signBatch, sortShares } from "./lib.ts";
+import { CARRY, ROLE, dspAccount, signBatch, sortShares } from "../scripts/lib.ts";
 
 const selectedNetwork = process.env.ORACLE_TEST_NETWORK === "besu" ? "besu" : "local";
 const connection = await network.create(selectedNetwork);

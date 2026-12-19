@@ -119,9 +119,9 @@ Mock hanya mengimplementasikan endpoint katalog dan sesi, dengan audio WAV sinte
 
 ## Menyiapkan MetaMask
 
-1. Buka aplikasi, klik **Hubungkan MetaMask**, lalu **Tambah / ganti ke jaringan Besu**. MetaMask akan menambahkan jaringan chain ID `40350` dengan RPC dari manifest (bawaan `http://127.0.0.1:18545`).
+1. Buka aplikasi, klik **Hubungkan MetaMask**, lalu setujui penambahan jaringan chain ID `40350` dengan RPC dari manifest (bawaan `http://127.0.0.1:18545`). Jika tawaran itu tertutup, pakai tombol **Tambah / ganti ke jaringan Besu**. Pada transaksi pertama, MetaMask dapat meminta izin akun sekali lagi karena izinnya berlaku per jaringan.
 2. Impor kunci demo untuk setiap peran yang ingin dicoba. Ambil kuncinya dengan `node smart-contract/network/demo-accounts.mjs <indeks> --key`. Indeks `0` adalah admin dan indeks `1` adalah oracle (jangan dipakai di browser saat oracle berjalan, karena nonce bisa bentrok). Indeks `2` sampai `11` bebas dipakai untuk artis, label, dan peran lain. Kunci-kunci ini hanya untuk chain lokal.
-3. Jika jaringan Besu di-reset, buka MetaMask, pilih **Settings → Advanced → Clear activity tab data** agar nonce akun kembali sesuai.
+3. Jika jaringan Besu di-reset, buka MetaMask, pilih **Settings → Developer tools → Delete activity and nonce data** agar nonce akun kembali sesuai.
 
 ## Skenario demo
 
