@@ -59,9 +59,25 @@ Gunakan kedua file Compose dalam urutan tersebut. Oracle memakai image resmi Nod
 docker compose -f .besu/compose.yml -f compose.oracle.yml stop oracle
 ```
 
+### Menjalankan Frontend
+
+Setelah kontrak di-deploy dan diekspor, salin manifest ke frontend. Perintah ini juga menyelaraskan ABI bertipe.
+
+```sh
+npm run frontend:sync
+```
+
+Salin [frontend/.env.example](frontend/.env.example) ke `frontend/.env` dan isi `PLAYBACK_API_URL` dengan alamat backend pemutaran.
+
+```sh
+npm run frontend:dev
+```
+
+Buka `http://127.0.0.1:5173`, hubungkan MetaMask, lalu pilih **Tambah / ganti ke jaringan Besu**. Gunakan `npm run frontend:build` dan `npm run frontend:preview` untuk build produksi. Jika backend belum siap, `npm run frontend:mock` menjalankan mock katalog dan audio. [Panduan frontend](frontend/README.md)
+
 ## Demo
 
-Jalankan `npm test` untuk melihat pengujian alur dari API DSP fixture ke kredit dan event blockchain. Jalankan `npm run typecheck` untuk memeriksa tipe kode oracle.
+Jalankan `npm test` untuk melihat pengujian alur dari API DSP fixture ke kredit dan event blockchain. Jalankan `npm run typecheck` untuk memeriksa tipe kode oracle dan frontend.
 
 - **Frontend dan backend pemutaran** memakai [OpenAPI](docs/openapi.json) untuk katalog dan sesi audio.
 - **Backend pemutaran dan oracle** memakai [OpenAPI](docs/openapi.json) untuk pagination dan batch EIP-712.
@@ -71,7 +87,7 @@ Jalankan `npm test` untuk melihat pengujian alur dari API DSP fixture ke kredit 
 
 | Direktori | Isi |
 |---|---|
-| `frontend/` | Lokasi aplikasi web dan panduan integrasi ABI, RPC, dan API pemutaran |
+| `frontend/` | Web DApp React + Vite + wagmi: katalog dan pemutar, MetaMask, admin, karya, bagi hasil, dasbor royalti, audit settlement |
 | `smart-contract/` | Solidity, Hardhat, Ignition, konfigurasi Besu, dan tes kontrak serta integrasi |
 | `oracle/` | Layanan polling, validasi, antrean SQLite, dan relay transaksi |
 | `docs/` | OpenAPI, skema deployment, dan panduan integrasi |
