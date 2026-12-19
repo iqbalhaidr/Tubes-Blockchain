@@ -14,13 +14,14 @@ Setiap dokumen hanya punya satu PDF final di `artifacts/`. Untuk merevisi, ubah 
 | User Guide | `[User Guide] Laporan - ... .pdf`, sumber `sumber/user-guide.md` | Final, gambar di `screenshots/` |
 | Naskah video | `[Video] Naskah.md` | Lengkap, perkiraan 15 menit, belum direkam |
 | Isi kolom Excel | `[Excel] Laporan - ... .pdf`, sumber `sumber/excel.md` | Final, sesuai implementasi dan hasil evaluasi |
+| Slide video | `[Video] Slide Presentasi.pptx` | Lengkap, 17 slide, urutannya mengikuti naskah |
 | Data evaluasi | `evaluasi/` (baca `evaluasi/README.md`) | Selesai |
 | Gambar paper | `diagrams/`, dibuat oleh `tools/figs_final.py` dan `tools/fig_batching.py` | Selesai |
 | Pembagian tugas | `Tugas.md` | Ketiga bagian selesai: A di `frontend/`, B di `backend/`, C di `oracle/` dan `smart-contract/` |
 
 Arsip lama Excel, Paper, dan User Guide milik tim ada di Google Drive. `tools/rounding_check.py` memeriksa sifat kebijakan residu.
 
-**Masih terbuka:** uji manual dengan ekstensi MetaMask asli, rekam video dan isi tautannya di `README.md`, salin isi PDF Excel ke berkas Excel di Teams. Bonus tidak dikerjakan atas keputusan pengguna. Commit dilakukan pengguna sendiri.
+**Masih terbuka:** lihat `TODO.md`. Bonus tidak dikerjakan atas keputusan pengguna. Commit dilakukan pengguna sendiri.
 
 ## Mengapa private Ethereum
 
