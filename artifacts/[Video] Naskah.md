@@ -1,4 +1,4 @@
-# [Video] Naskah v1: Presentasi dan Demo
+# [Video] Naskah Presentasi dan Demo
 
 Perkiraan durasi 15 menit, dihitung dari jumlah kata dengan kecepatan bicara santai ditambah waktu transaksi di demo. Batas spesifikasi 25 menit, jadi tidak perlu terburu-buru. Pembagian pembicara mengikuti komponen yang dikerjakan: **Julius** (frontend), **Iqbal** (backend pemutaran), **Luqman** (oracle dan blockchain). Kalimat boleh diganti dengan gaya bicara sendiri, asal angka dan istilahnya tetap. Teks dalam kurung siku adalah arahan layar dan tidak dibacakan.
 

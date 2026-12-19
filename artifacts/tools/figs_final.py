@@ -1,7 +1,7 @@
 """Membuat Gambar 1 dan Gambar 2 versi final (backend pemutaran menggantikan Mock DSP).
 
 Pemakaian: python3 figs_final.py <folder-output>
-Hasilnya berkas SVG. Versi sebelumnya dibuat oleh figs_ethereum.py dan tidak ditimpa.
+Hasilnya berkas SVG.
 """
 import html
 import sys

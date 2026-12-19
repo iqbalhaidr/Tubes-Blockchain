@@ -229,7 +229,8 @@ Pengembangan selanjutnya meliputi ukuran batch adaptif yang hanya menggabungkan 
 
 Bagian ini tidak ikut disalin ke paper.
 
-- Versi IEEE dua kolom untuk memeriksa tata letak ada di `artifacts/paper-v3/` (`.tex` dan `.pdf`). Dibuat dengan `tools/paper_to_ieee.py`.
+- Berkas ini adalah sumber utama paper. `[Paper] Pratinjau IEEE.pdf` hanya hasil cetaknya untuk memeriksa tata letak, dibuat dengan `tools/paper_to_ieee.py` lalu `tectonic`. Buat ulang jika naskah berubah.
 - Angka pada Tabel III, Tabel IV, dan Gambar 3 berasal dari `artifacts/evaluasi/`. Jika evaluasi dijalankan ulang, gas tetap sama, sedangkan latensi dapat sedikit bergeser.
 - Uji antarmuka memakai penyedia *wallet* tiruan. Setelah tim mencoba dengan ekstensi MetaMask asli, kalimat terakhir bagian Implementasi A boleh diperbarui.
-- Referensi [5], [6], [7], [11]–[15], dan [19] baru dibaca sampai tingkat abstrak. Periksa lagi sebelum dikumpulkan.
+- Referensi [5], [6], [7], [11]–[15], dan [19] baru dibaca sampai tingkat abstrak. Periksa lagi sebelum dikumpulkan. [6] hanya dari potongan abstrak karena berbayar.
+- [3], [9], dan [10] terbit di jurnal yang kurang dikenal, tetapi paling dekat dengan topik atau konteks Indonesia. Angka dari [3] sengaja tidak dikutip karena bersumber sekunder.

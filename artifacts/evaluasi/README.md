@@ -9,5 +9,6 @@ Data mentah untuk bagian Evaluation di paper. Cara menjalankan ulang ada di `REA
 | `e2-besu-blok2s.csv`, `e2-besu-blok1s.csv` | Gas dan latensi per ukuran batch di Besu | Tabel IV, Gambar 3 |
 | `e2-gas-hardhat-*.csv` | Gas di jaringan Hardhat untuk kedua kebijakan residu. Latensinya bukan latensi Besu | Pembanding |
 | `e3-validator-besu.txt` | Pengiriman bersamaan, log antar-validator, dan validator mati | Bagian IV-D |
+| `slither-ringkasan.txt` | Daftar temuan Slither | Bagian IV-D |
 
 Cakupan tes kontrak: 97,59% baris dan 98,14% *statement*. Slither 0.11.6: 0 tinggi, 9 menengah, 4 rendah.

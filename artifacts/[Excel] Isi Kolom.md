@@ -1,8 +1,19 @@
-# [Excel] Jawaban v2 (Private Ethereum): Technology Stack, Smart Contract, Implementation & Evaluation
+# [Excel] Isi Kolom
 
-Kelompok 5, draf 6 November 2026. Menggantikan `[Excel] Jawaban - Technology Stack, Smart Contract, Implementation & Evaluation.md` (versi Hyperledger Fabric). Dasar penulisan: spesifikasi IF4035, isi Excel terbaru, dan usulan Pak Hari pada kolom diskusi.
+Kelompok 5. Satu-satunya berkas untuk isi kolom Excel, gabungan draf 6 dan 13 November 2026.
 
-Seluruh isi adalah **rencana**. Implementasi final belum ada, jadi angka pada bagian yang disalin adalah target atau hasil hitungan desain, bukan hasil evaluasi. Bagian "Catatan untuk tim" di akhir dokumen tidak untuk disalin ke Excel.
+> **Baca dulu.** Isinya ditulis sebagai rancangan sebelum implementasi dan belum disesuaikan. Jika berbeda dengan paper atau kode, **paper dan kode yang benar**. Perbedaan yang sudah diketahui:
+
+| Yang tertulis di bawah | Kondisi sebenarnya |
+|---|---|
+| Mock DSP (Fastify, *fault injection*, endpoint `/admin/*`) | Diganti backend pemutaran di `backend/` (`node:http`, SQLite bawaan Node.js). Gangguan API disimulasikan oleh `smart-contract/scripts/evaluate.ts` |
+| "Tidak ada server aplikasi tersendiri" pada baris Backend | Ada backend pemutaran yang menyajikan audio, menghitung pemutaran, dan menerbitkan batch |
+| Library oracle `croner`, `cockatiel`, `better-sqlite3`, `pino` | Hanya `viem` dan `zod`. Penjadwalan, *retry*, *circuit breaker*, dan log ditulis sendiri, dan SQLite memakai bawaan Node.js |
+| Endpoint oracle `/health` dan `/status` | Tidak dibuat. Status dibaca dari log |
+| Batch karantina dapat diantrekan ulang | Belum ada mekanismenya |
+| 7 kontainer, `make up`, Makefile, Playwright di repo | Empat kontainer Besu. Backend, oracle, dan frontend dijalankan dengan `npm run`, dan oracle juga bisa lewat `compose.oracle.yml`. Bonus tidak dikerjakan |
+| Folder `oracle/service/`, `oracle/mock-dsp/` | `oracle/` dan `backend/` |
+| Rencana evaluasi dan target | Hasilnya ada di paper bagian Implementation and Evaluation dan `evaluasi/` |
 
 ---
 
@@ -199,11 +210,185 @@ Perbedaannya makin besar pada nilai kecil. Untuk 1.000 baris `G = 1` dengan bobo
 
 ---
 
+## Oracle & Off-Chain Integration
+
+### Peran oracle
+
+Smart contract tidak dapat memanggil API di luar blockchain, padahal royalti dihitung dari data pemutaran milik DSP. Oracle menjembatani keduanya. Layanan Node.js yang dijalankan Distributor ini menarik laporan pemakaian dari API DSP, memeriksanya, lalu mengirimkannya ke kontrak `RoyaltyDistribution` lewat `submitBatch`.
+
+Oracle hanya mengantar data. Setiap batch ditandatangani DSP dan tanda tangannya diperiksa ulang oleh kontrak, sehingga oracle tidak perlu dipercaya untuk kebenaran data, cukup untuk ketersediaannya. Perhitungan nominal, pemilihan versi aturan, dan pencatatan saldo seluruhnya dilakukan kontrak. Tarif per pemutaran (`ratePerPlay`) juga ditetapkan ADMIN di kontrak lewat `registerDsp`, sehingga satu-satunya angka yang dibawa oracle adalah `playCount` yang sudah ditandatangani DSP.
+
+Polanya adalah oracle *inbound* berbasis *pull* terjadwal: oracle menarik data dari API, lalu mendorongnya ke kontrak. Contoh oracle pada spesifikasi (Costa) memakai pola *request-response*. Kontrak memancarkan event `NewRequest`, beberapa oracle tepercaya mengambil nilai dari URL, dan nilai diterima setelah minimal 2 dari 3 oracle melaporkan angka yang sama. Pola itu tidak dipakai karena dua alasan:
+
+1. Laporan pemakaian diterbitkan DSP secara berkala, bukan atas permintaan kontrak, sehingga transaksi permintaan hanya menambah biaya.
+2. Semua oracle akan membaca API DSP yang sama, sehingga kuorum hanya melindungi dari oracle yang curang atau bermasalah. Perlindungan itu sudah diberikan tanda tangan DSP dengan satu transaksi saja.
+
+### Tugas oracle
+
+| No | Tugas | Kebutuhan |
+|---|---|---|
+| 1 | Menarik batch data pemutaran bertanda tangan dari API DSP secara terjadwal | F-03, NF-03 |
+| 2 | Memvalidasi skema, batas nilai, dan tanda tangan DSP sebelum data dikirim ke blockchain | NF-03 |
+| 3 | Mengubah JSON menjadi struct `UsageBatch`, lalu memanggil `submitBatch(batch, signature)` dari akun ber-`ORACLE_ROLE` | F-04 |
+| 4 | Menjaga agar tidak ada batch yang hilang: antrean persisten, kursor, pengiriman serial, dan pemeriksaan ulang setelah *restart* | F-04, NF-03 |
+| 5 | Menangani kegagalan API dan jaringan dengan *retry*, *circuit breaker*, dan URL cadangan | NF-03 |
+| 6 | Mencatat status setiap batch (selesai, duplikat, karantina). Penolakan yang tertangkap simulasi tidak pernah menjadi transaksi, jadi log oracle adalah satu-satunya catatannya | NF-04 |
+
+### Data yang digunakan
+
+**Dari DSP (off-chain).** Laporan pemakaian berupa batch: jumlah pemutaran setiap karya per jam pada satu DSP, ditandatangani kunci DSP.
+
+| Field JSON | Validasi oleh oracle | Tipe di kontrak | Keterangan |
+|---|---|---|---|
+| `batch.batchId` | ASCII cetak, 1–32 karakter | `bytes32` | ID unik dari DSP, kunci deduplikasi tingkat batch |
+| `batch.dspId` | ASCII cetak, 1–32 karakter, sudah terdaftar di kontrak | `bytes32` | Identitas DSP |
+| `batch.lines` | 1–240 baris, tanpa pasangan `workId` dan `period` yang ganda | `UsageLine[]` | 240 adalah `MAX_LINES_PER_BATCH` |
+| `lines[].workId` | ASCII cetak, 1–32 karakter | `bytes32` | ID karya yang didaftarkan lewat `createWork`. Data uji memakai ISRC |
+| `lines[].period` | Integer, dari 1 sampai jam berjalan (UTC) | `uint32` | Jam sejak Unix epoch. Contoh: 498297 adalah 5 November 2026 pukul 09.00 UTC |
+| `lines[].playCount` | Integer, dari 1 sampai `maxPlaysPerLine` | `uint64` | Jumlah pemutaran |
+| `signature` | Hex 65 byte (`0x` diikuti 130 digit) | `bytes` | Tanda tangan ECDSA EIP-712 dari kunci DSP |
+| `nextCursor` | String | Tidak dikirim | Posisi baca terakhir, disimpan oracle di SQLite |
+
+String diubah menjadi `bytes32` sebagai ASCII rata kiri dengan sisa byte bernilai nol, sama seperti yang dilakukan DSP saat menandatangani. Data uji dibangkitkan Mock DSP dengan *seed* tetap: 5 karya, 100 batch untuk E1, dan 240 baris untuk E2.
+
+**Dari kontrak (on-chain).** Oracle juga membaca data dari kontrak:
+
+| Data | Kegunaan |
+|---|---|
+| `dsps(dspId)`: `signer`, `maxPlaysPerLine` | Verifikasi tanda tangan dan batas nilai sebelum mengirim. Alamat `signer` diambil dari kontrak, bukan dari API |
+| `batches(batchId)` | Memeriksa apakah batch sudah selesai, terutama setelah *restart* |
+| Simulasi `submitBatch` lewat `eth_call` | Mengetahui penolakan sebelum transaksi dikirim |
+| `eth_chainId`, `hasRole(ORACLE_ROLE, akun oracle)` | Pemeriksaan saat oracle mulai berjalan |
+
+Asumsinya, DSP melaporkan memakai `workId` yang sama dengan yang terdaftar di kontrak, dan laporannya dianggap otoritatif. Pencocokan metadata antarsistem berada di luar cakupan.
+
+### Cara oracle memperoleh data
+
+**Endpoint**
+
+| Layanan | Endpoint | Pemakai | Fungsi |
+|---|---|---|---|
+| Mock DSP | `GET /v1/batches?after={cursor}&limit={n}` | Oracle | Batch bertanda tangan setelah kursor, urut sesuai waktu terbit. `after` kosong berarti dari awal, `limit` 1–50 (bawaan 10). Wajib header `Authorization: Bearer <API key>` |
+| Mock DSP | `GET /health` | Docker, oracle | Status layanan |
+| Mock DSP | `POST /admin/scenario`, `POST /admin/faults` | *Harness* evaluasi, hanya aktif pada mode uji | Memuat dataset ber-*seed* (E1 sampai E3) dan mengatur *fault injection*: 5xx acak, API mati, respons lambat, dan JSON rusak |
+| Oracle | `GET /health`, `GET /status` | Docker, admin | Kesehatan layanan dan ringkasan: kursor, isi antrean per status, dan batch karantina terakhir |
+
+Kursor mengikuti urutan terbit, bukan periode pemutaran. Batch terlambat untuk periode lama tetap terambil karena terbit setelah kursor terakhir.
+
+URL cadangan menunjuk *mirror* API DSP yang menyajikan batch bertanda tangan yang sama. Pada Mock DSP, *mirror* ini disimulasikan sebagai *listener* kedua dengan data dan kunci yang sama, sehingga jumlah kontainer tetap 7. *Mirror* tidak perlu dipercaya karena datanya tetap diverifikasi dengan kunci DSP.
+
+**Respons berhasil (HTTP 200)**
+
+```json
+{
+  "items": [
+    {
+      "batch": {
+        "batchId": "DSP01-2026110509-0007",
+        "dspId": "DSP01",
+        "lines": [
+          { "workId": "IDA012600001", "period": 498297, "playCount": 1284 },
+          { "workId": "IDA012600002", "period": 498297, "playCount": 7 }
+        ]
+      },
+      "signature": "0x<ECDSA, 65 byte>"
+    }
+  ],
+  "nextCursor": "00000008"
+}
+```
+
+Jika tidak ada data baru, `items` kosong dan `nextCursor` sama dengan kursor yang dikirim.
+
+**Respons gagal (HTTP 4xx dan 5xx)**
+
+```json
+{ "error": "UNAVAILABLE", "message": "Layanan sementara tidak tersedia" }
+```
+
+Kode `error` yang dipakai: `INVALID_PARAMETER` (400, termasuk kursor yang tidak dikenal), `UNAUTHORIZED` (401), `INTERNAL` (500), dan `UNAVAILABLE` (503).
+
+**Tanda tangan EIP-712**
+
+```text
+Domain     : name "RoyaltyDistribution", version "1", chainId 40350,
+             verifyingContract = alamat kontrak RoyaltyDistribution
+UsageBatch : bytes32 batchId, bytes32 dspId, UsageLine[] lines
+UsageLine  : bytes32 workId, uint32 period, uint64 playCount
+```
+
+Tanda tangan dibuat atas struct bertipe, bukan atas teks JSON. Perbedaan spasi atau urutan kunci JSON tidak membatalkan tanda tangan, tetapi perubahan satu angka pasti membatalkannya. Kontrak menghitung *digest* yang sama dengan fungsi `hashBatch`.
+
+**Alur kerja**
+
+1. **Mulai.** Oracle memastikan `eth_chainId` bernilai 40350 dan akunnya memiliki `ORACLE_ROLE`, lalu membaca data DSP dari kontrak. Batch berstatus `SENT` dari sesi sebelumnya diperiksa lewat *hash* transaksinya: yang sudah masuk blok dicatat `SETTLED`, yang masih menunggu ditunggu, dan yang hilang dikirim ulang.
+2. **Menarik data.** Setiap 60 detik (`croner`), oracle memanggil `GET /v1/batches` dengan kursor terakhir. Jika halaman penuh, halaman berikutnya langsung diambil.
+3. **Memvalidasi.** Amplop respons dan setiap item diperiksa dengan `zod`, string diubah ke `bytes32`, lalu alamat hasil pemulihan tanda tangan dibandingkan dengan `signer` dari kontrak. Item yang tidak valid masuk karantina, sedangkan item lain tetap diproses.
+4. **Menyimpan.** Batch valid masuk antrean SQLite berstatus `PENDING` (unik per `batchId`). Kursor baru disimpan dalam transaksi database yang sama. Jika oracle mati sebelum langkah ini selesai, halaman yang sama akan diambil lagi.
+5. **Menyimulasikan.** Batch tertua disimulasikan dengan `eth_call`. Penolakan `DuplicateBatch` berarti batch sudah pernah diselesaikan, jadi dicatat `DUPLICATE` dan dianggap selesai. Penolakan lain dicatat `QUARANTINED` beserta nama error-nya.
+6. **Mengirim.** Jika simulasi lolos, oracle mengirim `submitBatch` (status `SENT`, beserta *hash* transaksi) dan menunggu *receipt* sebelum mengirim batch berikutnya, agar *nonce* tetap berurutan. QBFT memiliki finalitas instan, jadi satu *receipt* sudah final.
+7. **Mencatat.** *Receipt* sukses mengubah status menjadi `SETTLED` beserta nomor blok dan gas. Hasilnya tampil di Web DApp melalui event `BatchSettled`, `UsageSettled`, dan `RoyaltyCredited`.
+
+Batch karantina dapat diantrekan ulang setelah penyebabnya diperbaiki, misalnya setelah `fundPool` atau setelah aturan bagi hasil aktif.
+
+Ukuran batch ditentukan DSP saat menandatangani. Oracle tidak boleh memecah atau menggabungkan batch karena tanda tangannya akan batal, sehingga pada E2 Mock DSP-lah yang diatur untuk menghasilkan batch berukuran `L`. Di luar waktu pengumpulan batch oleh DSP, oracle hanya menambah satu interval *polling*, waktu antre, dan waktu blok, jauh di bawah batas satu hari pada NF-05.
+
+### Penanganan kegagalan
+
+| Kegagalan | Deteksi | Penanganan |
+|---|---|---|
+| API DSP mengembalikan 5xx atau koneksi gagal | Kode HTTP, galat jaringan | *Retry* sampai 3 kali dengan *exponential backoff* (sekitar 1, 2, lalu 4 detik, ditambah *jitter*), lalu beralih ke URL cadangan |
+| API lambat | *Timeout* 5 detik per permintaan | Dihitung gagal, lalu ditangani seperti baris di atas |
+| API mati lama | 5 kegagalan berturut-turut | *Circuit breaker* terbuka selama 60 detik agar API tidak dibanjiri permintaan, lalu mencoba satu permintaan uji. Selama terbuka, oracle langsung memakai URL cadangan |
+| JSON rusak atau amplop tidak sesuai skema | `zod` | Respons mentah disimpan ke karantina dan diperlakukan sebagai kegagalan API. Kursor tidak maju |
+| Item tidak valid (skema, batas nilai, atau tanda tangan) | `zod`, verifikasi EIP-712 | Item masuk karantina, item lain tetap diproses |
+| HTTP 400 atau 401 | Kode HTTP | Tidak di-*retry* karena menandakan kesalahan konfigurasi. Peringatan dicatat |
+| Kontrak akan menolak batch | Simulasi `eth_call` | `DuplicateBatch` dicatat selesai, penolakan lain masuk karantina. Penolakan yang sudah pasti tidak pernah dikirim sebagai transaksi |
+| Node RPC tidak terjangkau atau blok berhenti (dua validator mati) | Galat RPC, *timeout* menunggu *receipt* | Batch tetap di antrean, dan tidak ada transaksi baru sampai status transaksi sebelumnya jelas |
+| Oracle mati setelah mengirim, sebelum *receipt* diterima | Status `SENT` di SQLite | Diperiksa saat oracle mulai lagi (alur langkah 1). Jika batch ternyata sudah tercatat, pengiriman ulang ditolak `DuplicateBatch` dan batch dicatat selesai |
+
+Jika URL utama dan cadangan sama-sama gagal, siklus itu berakhir tanpa transaksi dan kursor tidak maju, lalu siklus berikutnya mencoba lagi. Kegagalan API tidak pernah menghasilkan transaksi, sedangkan batch yang sudah tersimpan di antrean tetap dikirim. Semua kejadian dicatat sebagai log JSON (`pino`) dan menjadi bukti evaluasi E3.
+
+### Mitigasi oracle manipulation
+
+Halaman *oracle manipulation* yang dirujuk spesifikasi (scsfg.io) membahas empat risiko: manipulasi harga *spot* (misalnya dengan *flash loan*), kegagalan infrastruktur *off-chain*, kepercayaan pada oracle terpusat termasuk kunci yang bocor, dan serangan ekonomi pada jaringan oracle terdesentralisasi. Penerapannya pada sistem ini sebagai berikut.
+
+| Ancaman | Mitigasi | Risiko sisa |
+|---|---|---|
+| Oracle disusupi lalu mengubah angka | Kontrak memverifikasi tanda tangan DSP atas seluruh isi batch. Oracle hanya membawa `playCount`, sedangkan nominal dihitung kontrak dari `ratePerPlay` | - |
+| Pihak lain mengirim batch langsung ke kontrak | Hanya akun ber-`ORACLE_ROLE` yang dapat memanggil `submitBatch`, dan port RPC hanya terbuka di jaringan konsorsium | - |
+| API palsu atau penyadapan antara DSP dan oracle | Tanda tangan diverifikasi terhadap `signer` yang terdaftar di kontrak, bukan alamat dari API. Akses API memakai API key, dan lingkungan nyata memakai HTTPS | Data bisa ditahan, ditangani seperti API mati |
+| Batch lama dikirim ulang, dengan ID sama atau ID baru | Deduplikasi `batchId` dan kunci `usage` | - |
+| Tanda tangan dipakai di kontrak atau jaringan lain | Domain EIP-712 memuat `chainId` 40350 dan alamat kontrak | - |
+| Angka tidak wajar akibat gangguan pada sumber, seperti kasus kurs sKRW di Synthetix yang dilaporkan sekitar 1.000 kali lipat | `maxPlaysPerLine` per DSP, validasi skema, dan karantina | Angka keliru di bawah batas tetap diterima. DSP yang salah melapor berada di luar cakupan |
+| Oracle menahan atau menunda batch | Keterlambatan terlihat oleh semua anggota dari event `BatchSettled` terakhir. ADMIN dapat memberi `ORACLE_ROLE` kepada oracle cadangan milik organisasi lain, dan pengiriman ganda tetap aman karena deduplikasi | Tertunda sampai oracle cadangan aktif |
+| Kunci akun oracle bocor | Kunci disimpan sebagai *secret* kontainer, bukan di repository. ADMIN dapat mencabut peran dengan `revokeRole` | Penyerang hanya dapat merelai batch sah atau mengirim transaksi yang gagal |
+| Kunci DSP bocor | Kerugian dibatasi `maxPlaysPerLine` per baris dan saldo *pool* DSP. Periode yang sudah dibayar tidak dapat diklaim lagi | Kontrak belum dapat mengganti atau menonaktifkan `signer` DSP |
+| Manipulasi harga *spot* atau *flash loan* | Tidak berlaku: tidak ada harga pasar, tarif ditetapkan di kontrak | - |
+| *Freeloading* dan *mirroring* antar-oracle | Tidak berlaku: tidak ada jaringan oracle berinsentif | - |
+
+Median beberapa oracle, yang disarankan halaman tersebut untuk *price feed*, tidak diterapkan karena DSP adalah satu-satunya sumber data. Validasi silang dengan sumber pemantauan independen dan *multisig* untuk peran ADMIN menjadi pekerjaan lanjutan. Kode oracle sendiri mengikuti praktik dasar *secure coding* yang juga disarankan halaman tersebut: semua masukan divalidasi, kunci dan API key disimpan sebagai *secret*, akun oracle hanya memegang `ORACLE_ROLE`, dan dependensi diperiksa dengan `npm audit` pada E4.
+
+### Integrasi off-chain lainnya
+
+| Komponen | Terhubung ke | Cara |
+|---|---|---|
+| Mock DSP | Oracle | REST API JSON dengan API key, batch bertanda tangan EIP-712 |
+| Oracle | Node Besu milik Distributor | JSON-RPC: `eth_call`, `eth_sendRawTransaction`, `eth_getTransactionReceipt` |
+| Web DApp | Node Besu, MetaMask | Membaca lewat `eth_call` dan `eth_getLogs`, transaksi ditandatangani MetaMask. Hasil kerja oracle tampil dari event `BatchSettled`, `UsageSettled`, dan `RoyaltyCredited` |
+| *Harness* evaluasi | Mock DSP, oracle, node Besu | Endpoint admin Mock DSP, log oracle, dan *receipt* transaksi |
+
+Tanda tangan DSP ikut tersimpan pada *calldata* transaksi, dan *digest*-nya tercatat pada event `BatchSettled`. Dengan begitu, setiap anggota konsorsium dapat memverifikasi ulang asal data kapan saja (NF-04).
+
+Rujukan: spesifikasi IF4035 bagian 6; scsfg.io, "Oracle manipulation"; P. Costa, "Implementing a Blockchain Oracle on Ethereum"; EIP-712.
+
+---
+
 ## System Architecture
 
 *Pada paragraf yang sudah ada di Excel, ganti "jaringan private blockchain (Hyperledger Fabric)" menjadi "jaringan private blockchain (private Ethereum dengan Besu dan QBFT)". Isi lain tetap.*
 
-Diagram pengganti: `artifacts/diagrams/fig1-arsitektur-ethereum.png` (arsitektur, sudah memuat wallet) dan `artifacts/diagrams/fig2-settlement-ethereum.png` (sequence).
+Diagram pengganti: `artifacts/diagrams/fig1-arsitektur-final.png` (arsitektur, sudah memuat wallet) dan `artifacts/diagrams/fig2-settlement-final.png` (sequence).
 
 ---
 
@@ -338,18 +523,6 @@ Keterbatasan evaluasi yang perlu disebut di paper: satu host (tanpa latensi jari
 
 ## Catatan untuk tim (jangan disalin ke Excel)
 
-**Hasil uji kelayakan (6 November 2026)**
-
-Saya menjalankan prototipe kontrak sekali pakai pada 4 validator Besu di satu laptop, untuk memastikan desain ini benar-benar jalan. Prototipe ini bukan implementasi final, dan angkanya **bukan hasil evaluasi**, jadi jangan dikutip sebagai hasil di paper. Kode dan data mentahnya ada di `tools/prototype-feasibility/`, dan ringkasan semua pengujiannya ada di `REVISI - Pindah ke Private Ethereum.md`.
-
-| Ukuran batch `L` | 1 | 5 | 20 | 60 | 120 | 240 |
-|---|---|---|---|---|---|---|
-| Gas per baris, `CARRY_FORWARD` | 220.932 | 101.265 | 60.714 | 51.716 | 49.486 | 48.405 |
-| Gas per baris, `DESIGNATED_ACCOUNT` | 223.945 | 104.278 | 63.727 | 54.729 | 52.499 | 51.418 |
-| Gas transaksi terbesar, `CARRY_FORWARD` (juta) | 0,29 | 0,61 | 1,31 | 3,18 | 5,99 | 11,62 |
-
-Angka di atas diukur di Hardhat, lalu `L` = 5, 60, dan 240 diulang di Besu dengan hasil per baris yang sama. Pola ini sesuai hipotesis E2, dan penurunannya sudah kecil setelah `L = 60`.
-
 **Perlu keputusan atau konfirmasi**
 
 1. **Kabari Pak Hari atau asisten soal perubahan platform.** Spesifikasi membolehkan platform apa pun, jadi Besu seharusnya aman. Namun, proposal lama menyebut Fabric, dan tautan Private Ethereum pada spesifikasi mengarah ke Geth.
@@ -359,7 +532,7 @@ Angka di atas diukur di Hardhat, lalu `L` = 5, 60, dan 240 diulang di Besu denga
 **Isi Excel yang perlu disesuaikan (belum saya ubah)**
 
 4. **F-02** menulis "membuat smart contract baru untuk suatu karya". Desain ini memakai satu kontrak, jadi usulannya: "Mendaftarkan karya musik dan aturan bagi hasilnya pada smart contract."
-5. **NF-02** menyebut backend, padahal server aplikasi tidak ada lagi. Usulannya: "node blockchain, Oracle, Mock DSP, dan frontend".
+5. **NF-02** menyebut backend, padahal yang ada hanya backend pemutaran (berperan sebagai DSP), bukan server aplikasi untuk data blockchain. Usulannya: "node blockchain, Oracle, backend pemutaran, dan frontend".
 6. **Kolom Blockchain Use Case** ada pada spesifikasi, tetapi belum ada di draf Excel.
 7. **Kebutuhan fungsional** belum memuat masukan Pak Hari. Usulan tambahan:
    - F-07: menolak batch dan baris pemakaian yang sudah pernah diselesaikan.
@@ -367,9 +540,7 @@ Angka di atas diukur di Hardhat, lalu `L` = 5, 60, dan 240 diulang di Besu denga
    - F-09: memvalidasi jumlah bps 10.000 dan menerapkan kebijakan residu yang tersimpan.
 8. **Short Description** memakai kata "instan", sedangkan NF-05 mematok satu hari. Sebaiknya kata itu diganti setelah ada hasil ukur.
 
-**Di luar permintaan kali ini**
-
-9. Kolom **Oracle & Off-Chain Integration** dan **Team Contribution** belum diisi. Endpoint, JSON, dan mitigasi oracle sudah tersedia di bagian Methodology pada dokumen Paper v2 dan bisa diturunkan ke kolom Oracle.
+9. Kolom **Team Contribution** belum diisi.
 
 **Catatan implementasi (jebakan yang muncul saat prototipe dijalankan)**
 
@@ -386,3 +557,8 @@ Angka di atas diukur di Hardhat, lalu `L` = 5, 60, dan 240 diulang di Besu denga
 20. **Durasi E2.** Dari latensi terukur, settlement 240 baris untuk semua `L` memerlukan sekitar 15 menit per ulangan (kedua waktu blok), sehingga 5 ulangan sekitar 77 menit. Penyiapan kontrak menambah sekitar 1 jam jika dikirim serial, dan jauh lebih singkat jika dikirim paralel dari beberapa akun.
 21. **Slither** perlu dijalankan langsung pada berkas kontrak dengan `--solc-remaps '@openzeppelin/=node_modules/@openzeppelin/'` dan `--solc-args '--via-ir --optimize --evm-version cancun'`. Hasil pada prototipe: 0 High, 9 Medium, 4 Low. Sudah saya periksa dan semuanya tidak berbahaya untuk desain ini (variabel lokal bernilai awal nol, nilai ketiga `tryRecover` yang sengaja diabaikan, dan heuristik `timestamp`).
 22. **Kebutuhan mesin.** Hardhat 3 memerlukan Node 22.13 atau lebih baru. Keempat validator dengan `-Xmx512m` memakai sekitar 1,3 GB memori saat diuji. Docker Compose sudah cukup, Java tidak perlu dipasang.
+
+**Catatan oracle**
+
+23. **Penggantian kunci DSP.** Kontrak belum punya cara mengganti atau menonaktifkan `signer` DSP. Jika celah ini ingin ditutup, perlu method baru (misalnya `setDspSigner` oleh ADMIN), dan kolom Smart Contract ikut berubah. Jika tidak, cukup ditulis sebagai keterbatasan.
+24. **Sumber.** Halaman scsfg.io dan artikel Costa saya cek pada 13 November 2026. Medium menolak akses saya (HTTP 403), jadi artikel Costa saya baca dari versi yang sama di DEV Community (`minQuorum = 2`, `totalOracleCount = 3`). Paper belum mengutip Costa, dan itu tidak wajib.
