@@ -1,0 +1,5 @@
+[
+  { "workId": "IDA012600001", "title": "Senja di Ganesha", "artist": "Kelompok Lima", "file": "audio/senja-di-ganesha.mp3", "durationSeconds": 32 },
+  { "workId": "IDA012600002", "title": "Blok Demi Blok", "artist": "Para Validator", "file": "audio/blok-demi-blok.mp3", "durationSeconds": 32 },
+  { "workId": "IDA012600003", "title": "Konsensus", "artist": "QBFT Quartet", "file": "audio/konsensus.mp3", "durationSeconds": 32 }
+]

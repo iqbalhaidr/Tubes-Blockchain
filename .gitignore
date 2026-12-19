@@ -5,7 +5,9 @@ node_modules/
 !.env.example
 .besu/
 oracle/data/
+backend/data/
 smart-contract/cache/
+smart-contract/coverage/
 smart-contract/artifacts/
 smart-contract/ignition/deployments/
 smart-contract/deployment.local.json

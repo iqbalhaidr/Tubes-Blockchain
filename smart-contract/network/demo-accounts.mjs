@@ -1,7 +1,7 @@
 import { keccak256, stringToHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 
-// Kunci tetap dari prototipe. Hanya untuk chain lokal yang dapat dibuang.
+// Kunci demo tetap. Hanya untuk chain lokal yang dapat dibuang.
 export const demoKeys = Array.from({ length: 12 }, (_, index) =>
   keccak256(stringToHex(`royalty-feasibility-${index}`)),
 );

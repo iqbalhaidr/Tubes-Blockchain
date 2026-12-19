@@ -4,24 +4,31 @@
   "workspaces": [
     "smart-contract",
     "oracle",
+    "backend",
     "frontend"
   ],
   "engines": {
     "node": ">=24.15.0"
   },
   "scripts": {
-    "test": "npm run test --workspace oracle && npm run test --workspace smart-contract",
-    "typecheck": "npm run typecheck --workspace oracle && npm run typecheck --workspace frontend",
+    "test": "npm run test --workspace oracle && npm run test --workspace backend && npm run test --workspace smart-contract",
+    "typecheck": "npm run typecheck --workspace oracle && npm run typecheck --workspace backend && npm run typecheck --workspace frontend",
     "contract:build": "npm run build --workspace smart-contract",
     "contract:deploy": "npm run deploy --workspace smart-contract --",
     "contract:export": "node smart-contract/scripts/export-deployment.mjs",
     "besu:generate": "node smart-contract/network/generate.mjs",
     "oracle:start": "npm run start --workspace oracle",
     "oracle:once": "npm run start --workspace oracle -- --once",
+    "backend:start": "npm run start --workspace backend",
+    "backend:publish": "npm run publish:now --workspace backend --",
     "frontend:sync": "npm run sync --workspace frontend",
     "frontend:dev": "npm run dev --workspace frontend",
     "frontend:build": "npm run build --workspace frontend",
     "frontend:preview": "npm run preview --workspace frontend",
     "frontend:mock": "npm run mock:playback --workspace frontend"
+  },
+  "overrides": {
+    "ws": "^8.23.0",
+    "tmp": "^0.2.7"
   }
 }

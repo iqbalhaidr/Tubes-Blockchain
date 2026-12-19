@@ -43,7 +43,7 @@ async function submit(c: any, batchName: string, lines: Line[]) {
 const bal = async (c: any) => Promise.all([a1, a2, a3].map((w) => c.read.balances([w.account.address]) as Promise<bigint>));
 // Bobot diberikan berurutan a1,a2,a3 pada sortShares memakai indeks yang sama, jadi saldo dibaca per akun.
 
-describe("RoyaltyDistribution (prototipe)", () => {
+describe("RoyaltyDistribution", () => {
   let P: number;
   before(async () => { P = (await lastPeriod()) - 100; });
 
@@ -260,5 +260,47 @@ describe("RoyaltyDistribution (prototipe)", () => {
     const ev = await c.getEvents.RoyaltyCredited({ account: getAddress(a1.account.address) }, { fromBlock: 0n });
     assert.equal(ev.length, 1);
     assert.equal(ev[0].args.amount, 5n);
+  });
+
+  it("Masukan dan akses yang tidak sah ditolak di setiap method", async () => {
+    const c = await deploy();
+    const asAdmin = { account: admin.account };
+    const asLabel = { account: label.account };
+    const rejects = (tx: Promise<unknown>, error: string) => viem.assertions.revertWithCustomError(tx as any, c, error as any);
+    const [x1, x2, x3] = [a1, a2, a3].map((w) => w.account.address as Hex);
+    const shares = sortShares([x1, x2, x3], [5000, 3000, 2000]);
+
+    await rejects(c.write.registerParticipant([ZERO, ROLE.ARTIST, "x", ""], asAdmin), "InvalidInput");
+    await rejects(c.write.registerParticipant([outsider.account.address, 0, "x", ""], asAdmin), "InvalidInput");
+    await rejects(c.write.registerParticipant([x1, ROLE.ARTIST, "x", ""], asAdmin), "AlreadyRegistered");
+    await rejects(c.write.registerParticipant([outsider.account.address, ROLE.ARTIST, "x", ""], asLabel), "AccessControlUnauthorizedAccount");
+    await rejects(c.write.registerDsp([DSP, "x", dspAccount.address, 1n, 1], asAdmin), "AlreadyExists");
+    await rejects(c.write.registerDsp([id("D2"), "x", dspAccount.address, 0n, 1], asAdmin), "InvalidInput");
+    await rejects(c.write.fundPool([id("D2"), 1n], asAdmin), "UnknownId");
+    await rejects(c.write.fundPool([DSP, 0n], asAdmin), "InvalidInput");
+    await rejects(c.write.fundPool([DSP, 1n], asLabel), "AccessControlUnauthorizedAccount");
+    await rejects(c.write.createWork([WORK, "", "", ""], asLabel), "AlreadyExists");
+    await rejects(c.write.createWork([id(""), "", "", ""], asLabel), "InvalidInput");
+
+    const propose = (work: Hex, list: typeof shares, policy: number, residual: Hex, account = label.account) =>
+      c.write.proposeSplitRule([work, list, P, policy, residual], { account });
+    await rejects(propose(id("W2"), shares, CARRY, ZERO), "UnknownId");
+    await rejects(propose(WORK, shares, CARRY, ZERO, a1.account), "Forbidden");
+    await rejects(propose(WORK, [], CARRY, ZERO), "InvalidShares");
+    await rejects(propose(WORK, shares, CARRY, x1), "InvalidInput");
+    await rejects(propose(WORK, shares, DESIGNATED, outsider.account.address), "NotRegistered");
+
+    await rejects(c.write.approveSplitRule([WORK, 1], { account: a1.account }), "RuleNotProposed");
+    await propose(WORK, shares, CARRY, ZERO);
+    await rejects(c.write.approveSplitRule([WORK, 1], asLabel), "Forbidden");
+    await c.write.approveSplitRule([WORK, 1], { account: a1.account });
+    await rejects(c.write.approveSplitRule([WORK, 1], { account: a1.account }), "AlreadyApproved");
+
+    const line: Line = { workId: WORK, period: P, playCount: 1n };
+    await rejects(submit(c, "belum-aktif", [line]), "NoActiveRule");
+    await rejects(submit(c, "kosong", []), "InvalidBatch");
+    await rejects(submit(c, "besar", Array.from({ length: 241 }, () => line)), "BatchTooLarge");
+    const signature = await signBatch(chainId, c.address, id("b"), id("D2"), [line]);
+    await rejects(c.write.submitBatch([{ batchId: id("b"), dspId: id("D2"), lines: [line] }, signature], { account: oracle.account }), "UnknownId");
   });
 });

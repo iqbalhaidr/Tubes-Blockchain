@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// PROTOTIPE UJI KELAYAKAN. Bukan implementasi final dan belum diaudit.
+// Distribusi royalti musik untuk jaringan konsorsium. Saldo bersifat simulasi dan kontrak belum diaudit pihak ketiga.
 pragma solidity 0.8.38;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";

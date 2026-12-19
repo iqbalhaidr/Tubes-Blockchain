@@ -1,4 +1,5 @@
-// Uji kelayakan perilaku di jaringan Besu: pengiriman bersamaan, dekode revert, log, dan kegagalan validator.
+// Evaluasi E3: perilaku jaringan Besu saat pengiriman bersamaan, replay, dan kegagalan validator.
+// Skrip ini mematikan dan menghidupkan validator, jadi jalankan hanya pada jaringan uji.
 import { execSync } from "node:child_process";
 import { network } from "hardhat";
 import { CARRY, ROLE, ZERO, dspAccount, id, signBatch, sortShares, type Line } from "../test/lib.js";

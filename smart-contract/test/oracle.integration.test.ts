@@ -68,7 +68,7 @@ describe(`oracle dengan kontrak RoyaltyDistribution pada ${selectedNetwork}`, ()
   after(() => connection.close());
 
   async function item(batchId: string, start: number, playCount = 100): Promise<BatchItem> {
-    // Helper tanda tangan lama memverifikasi bahwa bentuk pesan oracle tetap kompatibel dengan prototipe.
+    // Penanda tangan terpisah dari oracle, jadi tes ini juga memeriksa kecocokan bentuk pesan EIP-712.
     const signature = await signBatch(chainId, contract.address, encodeId(batchId), dspKey, [
       { workId: workKey, period: start, playCount: BigInt(playCount) },
     ]);

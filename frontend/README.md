@@ -125,14 +125,14 @@ Mock hanya mengimplementasikan endpoint katalog dan sesi, dengan audio WAV sinte
 
 ## Skenario demo
 
-Contoh berikut memakai aturan 60/40 dan tarif 1 unit, sama dengan [panduan integrasi](../docs/integrasi.md).
+Contoh berikut memakai aturan 60/40 dan tarif 100 unit agar satu pemutaran sudah cukup untuk dibagi.
 
-1. **Admin (indeks 0), halaman Admin.** Daftarkan artis (indeks 2) dan label (indeks 4). Daftarkan DSP `DSP01` dengan alamat signer milik backend, tarif `1`, lalu isi pool.
+1. **Admin (indeks 0), halaman Admin.** Daftarkan artis (indeks 2) dan label (indeks 4). Daftarkan DSP `DSP01` dengan alamat signer milik backend, tarif `100`, lalu isi pool.
 2. **Label, halaman Karya.** Pilih lagu dari katalog (mis. `IDA012600001`) dan kirim `createWork`.
 3. **Label, halaman Bagi Hasil.** Ajukan aturan: artis 60%, label 40%, berlaku mulai jam sekarang atau lebih awal (selama belum ada periode yang diselesaikan).
 4. **Artis lalu label, halaman Bagi Hasil.** Setujui aturan sampai statusnya *Aktif*.
-5. **Pendengar, halaman Katalog.** Putar lagu sampai backend mencatat pemutaran. Backend menerbitkan batch bertanda tangan, lalu oracle mengirimkannya ke kontrak.
-6. **Artis atau label, halaman Royalti Saya.** Saldo bertambah (60 dan 40 untuk 100 pemutaran). Klik hash untuk melihat log `RoyaltyCredited`, `UsageSettled`, dan `BatchSettled`. Batch yang sama juga tampil di **Audit Settlement**.
+5. **Pendengar, halaman Katalog.** Putar lagu minimal 10 detik, lalu jalankan `npm run backend:publish -- IDA012600001` agar tidak perlu menunggu pergantian jam. Backend menerbitkan batch bertanda tangan, lalu oracle mengirimkannya ke kontrak.
+6. **Artis atau label, halaman Royalti Saya.** Saldo bertambah (60 dan 40 untuk satu pemutaran). Klik hash untuk melihat log `RoyaltyCredited`, `UsageSettled`, dan `BatchSettled`. Batch yang sama juga tampil di **Audit Settlement**.
 
 ## Pemeriksaan
 

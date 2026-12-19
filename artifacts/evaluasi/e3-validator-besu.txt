@@ -1,0 +1,8 @@
+1. bersamaan: status=success/reverted blok=136/136 gas=259126/37365 kenaikan saldo r1=100
+   receipt gagal: logs=0 revertReason=0x66dc34a7636f6e63757272656e7400000000000000000000000000000000000000000000
+2. simulasi replay ditolak: errorName=DuplicateBatch args=0x636f6e63757272656e7400000000000000000000000000000000000000000000
+   simulasi ID baru isi sama ditolak: errorName=DuplicateUsage
+3. getLogs dari blok 0: event r1=1, jumlah log per validator=20/20/20/20, identik=true
+4. 1 validator mati: status=success latensi=4703 ms
+5. 2 validator mati: blok 137 -> 137 selama 30 s, saldo berubah=false
+   setelah dua validator hidup lagi: status=success, tx masuk blok setelah 67757 ms
