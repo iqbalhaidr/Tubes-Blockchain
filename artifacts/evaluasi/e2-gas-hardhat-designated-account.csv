@@ -1,8 +1,0 @@
-# net=local chainId=40350 policy=DESIGNATED_ACCOUNT lines=240 reps=1
-L,samples,txPerRun,gasPerLine,maxTxGas,calldataBytesPerLine,blockBytesPerLine,avgLatencyMs,p95LatencyMs,maxLatencyMs,avgRunSeconds
-1,240,240,223946,293726,420,534,1,2,4,0.5
-5,48,48,104279,621845,161,184,3,3,3,0.2
-20,12,12,63727,1368597,112,118,8,10,10,0.1
-60,4,4,54729,3360720,101,103,25,27,27,0.1
-120,2,2,52499,6351238,99,100,46,50,50,0.1
-240,1,1,51418,12340494,97,98,84,84,84,0.1

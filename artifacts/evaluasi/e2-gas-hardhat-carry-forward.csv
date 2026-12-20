@@ -1,8 +1,0 @@
-# net=local chainId=40350 policy=CARRY_FORWARD lines=240 reps=1
-L,samples,txPerRun,gasPerLine,maxTxGas,calldataBytesPerLine,blockBytesPerLine,avgLatencyMs,p95LatencyMs,maxLatencyMs,avgRunSeconds
-1,240,240,220933,290866,420,534,1,2,6,0.5
-5,48,48,101266,606780,161,184,3,4,6,0.2
-20,12,12,60714,1308337,112,118,7,8,8,0.1
-60,4,4,51716,3179940,101,103,23,23,23,0.1
-120,2,2,49486,5989678,99,100,42,45,45,0.1
-240,1,1,48405,11617374,97,98,82,82,82,0.1
