@@ -107,8 +107,6 @@ export function useParticipants() {
   return { ...query, list: query.data ?? [], byAddress };
 }
 
-export type DspEntry = Dsp & { dspId: Hex; label: string };
-
 export function useDsps() {
   const reader = useReader();
   const { events, version } = useChainLogs();

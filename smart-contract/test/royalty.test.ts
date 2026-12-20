@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 import { network } from "hardhat";
 import { getAddress, type Hex } from "viem";
-import { CARRY, DESIGNATED, ROLE, ZERO, dspAccount, id, signBatch, sortShares, type Line } from "../scripts/lib.js";
+import { CARRY, DESIGNATED, ROLE, ZERO, dspAccount, id, signBatch, sortShares, type Line } from "../evaluation/lib.js";
 
 const { viem, networkHelpers } = await network.create("local");
 const pub = await viem.getPublicClient();

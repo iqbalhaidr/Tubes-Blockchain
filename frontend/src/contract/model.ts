@@ -8,7 +8,6 @@ export const MAX_RECIPIENTS = 16;
 export const ZERO_ADDRESS: Address = "0x0000000000000000000000000000000000000000";
 
 export const Role = { NONE: 0, ARTIST: 1, COMPOSER: 2, LABEL: 3, PUBLISHER: 4, DISTRIBUTOR: 5, LMK: 6 } as const;
-export type RoleValue = (typeof Role)[keyof typeof Role];
 export const roleLabels: Record<number, string> = {
   0: "Belum terdaftar",
   1: "Artis",

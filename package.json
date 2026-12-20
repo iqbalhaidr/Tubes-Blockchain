@@ -24,8 +24,7 @@
     "frontend:sync": "npm run sync --workspace frontend",
     "frontend:dev": "npm run dev --workspace frontend",
     "frontend:build": "npm run build --workspace frontend",
-    "frontend:preview": "npm run preview --workspace frontend",
-    "frontend:mock": "npm run mock:playback --workspace frontend"
+    "frontend:preview": "npm run preview --workspace frontend"
   },
   "overrides": {
     "ws": "^8.23.0",

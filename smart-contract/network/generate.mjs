@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { qbftConfig } from "../scripts/genesis-alloc.mjs";
+import { qbftConfig } from "./genesis.mjs";
 
 const image = "hyperledger/besu:26.11.0";
 const organizations = ["distributor", "label", "publisher", "lmk"];

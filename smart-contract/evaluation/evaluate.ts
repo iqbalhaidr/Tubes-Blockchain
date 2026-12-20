@@ -1,7 +1,7 @@
 // Evaluasi E1 (RQ1) dan E3 bagian oracle. Hasil mentah ditulis ke JSON, lalu saldo yang diharapkan
 // dihitung terpisah oleh expected_payout.py tanpa memakai kode kontrak.
 // Perlu jaringan Besu karena simulator Hardhat tidak mencatat transaksi yang gagal sebagai receipt.
-//   NET=besu OUT=hasil.json npx hardhat run scripts/evaluate.ts
+//   NET=besu OUT=hasil.json npx hardhat run evaluation/evaluate.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { custom, type Hex } from "viem";
 import { createRoyaltyChain } from "../../oracle/src/chain.ts";

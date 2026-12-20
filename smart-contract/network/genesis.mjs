@@ -1,4 +1,4 @@
-import { demoAccounts } from "../network/demo-accounts.mjs";
+import { demoAccounts } from "./demo-accounts.mjs";
 
 const alloc = Object.fromEntries(
   demoAccounts.map((address) => [address.toLowerCase().slice(2), { balance: "1000000000000000000000000" }]),
@@ -15,4 +15,3 @@ export const qbftConfig = {
   },
   blockchain: { nodes: { generate: true, count: 4 } },
 };
-if (import.meta.main) console.log(JSON.stringify(qbftConfig, null, 2));
