@@ -16,16 +16,16 @@ Alur ini sudah lolos uji otomatis dengan ekstensi MetaMask 13.61.1 asli (audit 2
 - [x] Pastikan tombol **Tambah / ganti ke jaringan Besu** berfungsi.
 - [ ] Jalankan skenario di bagian 6. Hasil yang benar: saldo artis 60 dan label 40.
 - [x] Cocokkan nama menu MetaMask di User Guide bagian 4 dan 7 dengan tampilan aslinya.
-- [x] Perbarui kalimat terakhir bagian Implementation and Evaluation A di `sumber/paper.md`, lalu buat ulang PDF.
+- [x] Perbarui kalimat terakhir bagian Implementation and Evaluation A di paper, lalu buat ulang PDF.
 - [ ] Coba pemasangan dari clone baru di laptop anggota lain, supaya terbukti bisa dijalankan orang lain.
 
 ## 3. Periksa dokumen
 
 **Paper**
-- [ ] Tentukan judul. Judul paper berbeda dengan judul di Excel yang sudah diajukan. Tanyakan ke dosen atau asisten jika ragu.
+- [x] Tentukan judul. Judul paper sekarang sama dengan judul di Excel.
 - [ ] Ketiga anggota membaca seluruh paper.
-- [ ] Buka sumber [5], [6], [7], [11] sampai [15], dan [19], lalu pastikan kalimat yang mengutipnya sesuai. Referensi ini baru dibaca sampai abstraknya.
-- [ ] Cocokkan format dengan template IEEE resmi (nama, afiliasi, email penulis jika diminta).
+- [ ] Buka sumber [5], [6], [7], [11] sampai [15], dan [21], lalu pastikan kalimat yang mengutipnya sesuai. Referensi ini baru dibaca sampai abstraknya.
+- [x] Cocokkan format dengan template IEEE resmi (nama, afiliasi, email penulis).
 
 **Excel**
 - [ ] Periksa Team Contribution, NF-02, dan Problem Statement bersama tim.
@@ -35,7 +35,7 @@ Alur ini sudah lolos uji otomatis dengan ekstensi MetaMask 13.61.1 asli (audit 2
 **User Guide**
 - [ ] Satu anggota yang tidak menulisnya mencoba mengikuti semua langkah, lalu mencatat bagian yang membingungkan.
 
-Cara merevisi PDF: ubah teks di `sumber/`, lalu jalankan `uv run --with markdown tools/buat_pdf.py` dari folder `artifacts/`. Paper memerlukan `tectonic`.
+Cara merevisi PDF: ubah teks di `sumber/` atau `paper/paper.tex`, lalu jalankan `uv run --with markdown tools/buat_pdf.py` dari folder `artifacts/`. Paper memerlukan `tectonic`.
 
 ## 4. Video (direkam masing-masing, lalu digabung)
 
@@ -46,15 +46,16 @@ Pembagian klip, cara merekam, dan cara menggabungkan ada di `[Video] Naskah.md`.
 - [ ] Buat folder Google Drive untuk mengumpulkan klip (Iqbal).
 - [ ] Rekam klip 1, slide 1–7 (Julius, 22 Desember).
 - [ ] Rekam klip 2 dan 4, slide 8–10 dan 13–17 (Luqman, 22 Desember).
-- [ ] Siapkan aplikasi, gladi resik, lalu rekam klip 3, slide 11–12 dan demo (Iqbal, 22 Desember).
+- [x] Siapkan aplikasi, gladi resik, lalu rekam klip 3, slide 11–12 dan demo (Iqbal, 22 Desember).
 - [ ] Pastikan demo memperlihatkan interaksi pengguna, hasil transaksi, dan log blockchain, tanpa kunci privat atau isi `.env`.
 - [ ] Gabungkan dengan `tools/gabung_video.py`, lalu tonton sampai selesai (Iqbal, 23 Desember).
 - [ ] Unggah, lalu buka tautannya dari jendela penyamaran untuk memastikan tidak perlu izin.
-- [ ] Ganti "_tautan menyusul_" di `README.md` dengan tautan video, lalu hapus komentar `TODO` di dekatnya.
+- [x] Ganti "_tautan menyusul_" di `README.md` dengan tautan video, lalu hapus komentar `TODO` di dekatnya.
 
 ## 5. Pengumpulan
 
 - [ ] Jalankan `npm ci`, `npm run typecheck`, `npm test`, dan `npm run frontend:build` sekali lagi. Semuanya harus lolos.
+- [ ] Commit kedua PDF di `docs/` bersama `README.md`, karena README menautkannya. Jika PDF di `artifacts/` berubah, salin ulang.
 - [ ] Kumpulkan empat deliverable: codebase, paper PDF, video, dan User Guide PDF.
 - [ ] Ubah repository menjadi public **setelah** pengumpulan, sesuai spesifikasi. Sebelum itu, putuskan apakah `artifacts/` (naskah, catatan, PDF referensi) boleh ikut terlihat publik.
 - [ ] Opsional: pendaftaran hak cipta, jika tim tertarik.

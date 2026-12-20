@@ -1,17 +1,35 @@
 """Membuat Gambar 1 dan Gambar 2 versi final (backend pemutaran menggantikan Mock DSP).
 
-Pemakaian: python3 figs_final.py <folder-output>
-Hasilnya berkas SVG.
+Pemakaian: python3 figs_final.py <folder-output> [--paper]
+Hasilnya berkas SVG. Dengan --paper, label memakai Times yang lebih besar (mendekati 8 pt di satu kolom IEEE)
+dan hasilnya juga dicetak ke PDF vektor lewat google-chrome.
 """
 import html
+import os
+import subprocess
 import sys
+import tempfile
 
 OUT = sys.argv[1]
-FONT = 'Arial, Helvetica, "Liberation Sans", sans-serif'
+PAPER = "--paper" in sys.argv
+FONT = '"Times New Roman", "Liberation Serif", serif' if PAPER else 'Arial, Helvetica, "Liberation Sans", sans-serif'
+SCALE = 1.2 if PAPER else 1
 
 
 def esc(s):
     return html.escape(s, quote=False)
+
+
+def save(name, svg, w, h):
+    open(f"{OUT}/{name}.svg", "w").write(svg)
+    if not PAPER:
+        return
+    with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False) as f:
+        f.write(f"<style>@page{{size:{w}px {h}px;margin:0}}body{{margin:0}}svg{{display:block}}</style>{svg}")
+    subprocess.run(["google-chrome", "--headless", "--disable-gpu", "--no-pdf-header-footer",
+                    f"--print-to-pdf={OUT}/{name}.pdf", "file://" + f.name], check=True, stderr=subprocess.DEVNULL)
+    os.unlink(f.name)
+    os.unlink(f"{OUT}/{name}.svg")
 
 
 def head(w, h):
@@ -25,8 +43,12 @@ def head(w, h):
 
 
 def T(x, y, s, size=12, weight='normal', anchor='start', halo=False):
-    h = ' paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"' if halo else ''
-    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" fill="#000"{h}>{esc(s)}</text>\n'
+    h = ' paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"' if halo and not PAPER else ''
+    if halo and PAPER:  # Kotak putih, karena stroke membuat teks tercetak ganda di PDF.
+        w = len(s) * size * SCALE * 0.43
+        left = {"start": x, "middle": x - w / 2, "end": x - w}[anchor]
+        return f'<rect x="{left:g}" y="{y - size * SCALE * 0.8:g}" width="{w:g}" height="{size * SCALE:g}" fill="#fff"/>\n' + T(x, y, s, size, weight, anchor)
+    return f'<text x="{x}" y="{y}" font-size="{size * SCALE:g}" font-weight="{weight}" text-anchor="{anchor}" fill="#000"{h}>{esc(s)}</text>\n'
 
 
 def panel(x, y, w, h, title):
@@ -80,15 +102,16 @@ s += box(290, 304, 164, 50, 'Blok dan log event', 'audit, riwayat saldo')
 s += line([(124, 284), (124, 304)]) + T(131, 298, 'eksekusi EVM', 11)
 s += line([(232, 329), (290, 329)]) + T(261, 323, 'event', 11, anchor='middle')
 s += '</svg>\n'
-open(OUT + '/fig1-arsitektur-final.svg', 'w').write(s)
+save('fig1-arsitektur-final', s, W, H)
 
 # ---------- Gambar 2
 W, H = 470, 470
+HW = 40 if PAPER else 36
 XD, XO, XF, XA = 46, 168, 322, 424
 s = head(W, H)
 for x, n in ((XD, 'Backend'), (XO, 'Oracle'), (XF, 'Besu'), (XA, 'Web DApp')):
     s += f'<line x1="{x}" y1="34" x2="{x}" y2="{H-6}" stroke="#777" stroke-width="1"/>\n'
-    s += f'<rect x="{x-36}" y="8" width="72" height="26" rx="3" fill="#e9e9e9" stroke="#000"/>\n' + T(x, 25, n, 12, 'bold', 'middle')
+    s += f'<rect x="{x-HW}" y="8" width="{2*HW}" height="26" rx="3" fill="#e9e9e9" stroke="#000"/>\n' + T(x, 25, n, 12, 'bold', 'middle')
 
 
 def msg(y, x1, x2, label, dash=False, end='a'):
@@ -130,7 +153,7 @@ s += msg(356, XF, XO, 'receipt status 1', dash=True)
 s += msg(378, XF, XA, 'event BatchSettled', dash=True)
 s += elsediv(100, 396, 362, 'else: data berulang')
 s += msg(430, XF, XO, 'revert Duplicate*', dash=True)
-s += T(XO + 8, 447, 'selesai/karantina, state tetap', 11, halo=True)
+s += T(XO + 8, 447, 'dicatat, saldo tetap' if PAPER else 'selesai/karantina, state tetap', 11, halo=True)
 s += '</svg>\n'
-open(OUT + '/fig2-settlement-final.svg', 'w').write(s)
+save('fig2-settlement-final', s, W, H)
 print('ok')

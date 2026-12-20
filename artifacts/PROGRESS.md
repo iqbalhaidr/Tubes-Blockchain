@@ -4,20 +4,20 @@ Terakhir diperbarui pada 20 Desember 2026 (timeline W14). Baca berkas ini bersam
 
 ## Peta dokumen
 
-Setiap dokumen hanya punya satu PDF final di `artifacts/`. Untuk merevisi, ubah teksnya di `sumber/`, lalu buat ulang PDF-nya dengan `uv run --with markdown tools/buat_pdf.py` (paper memerlukan `tectonic`). Jangan membuat versi baru. Versi lama ada di riwayat git (commit `fa17927` dan sebelumnya).
+Setiap dokumen hanya punya satu PDF final di `artifacts/`. Untuk merevisi, ubah teksnya di `sumber/` (Excel, User Guide) atau `paper/paper.tex` (paper), lalu buat ulang PDF-nya dengan `uv run --with markdown tools/buat_pdf.py` (paper memerlukan `tectonic`). Jangan membuat versi baru. Versi lama ada di riwayat git (commit `fa17927` dan sebelumnya).
 
 | Kebutuhan | Berkas | Status |
 |---|---|---|
-| Cara menjalankan, menguji, dan mengevaluasi aplikasi | `README.md` di root | Lengkap, tautan video belum diisi |
-| Integrasi antarkomponen dan API | `docs/integrasi.md`, `docs/openapi.json` | Lengkap |
-| Paper | `[Paper] Laporan - ... .pdf`, sumber `sumber/paper.md` | Final, 6 halaman IEEE termasuk referensi |
-| User Guide | `[User Guide] Laporan - ... .pdf`, sumber `sumber/user-guide.md` | Final, gambar di `screenshots/` |
+| Cara menjalankan, menguji, dan mengevaluasi aplikasi | `README.md` di root (menjalankan), `docs/panduan-teknis.md` (evaluasi) | Final, tautan video sudah diisi |
+| Integrasi antarkomponen dan API | `docs/panduan-teknis.md`, `docs/openapi.json` | Final |
+| Paper | `[Paper] Laporan - ... .pdf`, sumber `paper/` (template IEEE resmi, bisa diunggah ke Overleaf) | Final, isi 6 halaman, referensi berlanjut ke halaman 7 |
+| User Guide | `[User Guide] Laporan - ... .pdf`, sumber `sumber/user-guide.md` | Final, 10 halaman, gambar di `screenshots/` |
 | Naskah video | `[Video] Naskah.md` | Lengkap, 4 klip yang direkam terpisah, perkiraan 16 menit, belum direkam |
 | Penggabung klip video | `tools/gabung_video.py` | Sudah diuji dengan klip tiruan |
 | Isi kolom Excel | `[Excel] Laporan - ... .pdf`, sumber `sumber/excel.md` | Final, sesuai implementasi dan hasil evaluasi |
 | Slide video | `[Video] Slide Presentasi.pptx` | Lengkap, 17 slide, urutan dan catatan pembicara mengikuti naskah |
 | Data evaluasi | `evaluasi/` (baca `evaluasi/README.md`) | Selesai |
-| Gambar paper | `diagrams/`, dibuat oleh `tools/figs_final.py` dan `tools/fig_batching.py` | Selesai |
+| Gambar | `diagrams/` untuk Excel dan slide, `paper/gambar/` untuk paper (opsi `--paper` dan keluaran `.pdf`). Dibuat oleh `tools/figs_final.py` dan `tools/fig_batching.py` | Selesai |
 | Pembagian tugas | `Tugas.md` | Ketiga bagian selesai: A di `frontend/`, B di `backend/`, C di `oracle/` dan `smart-contract/` |
 
 Arsip lama Excel, Paper, dan User Guide milik tim ada di Google Drive. `tools/rounding_check.py` memeriksa sifat kebijakan residu.
@@ -53,8 +53,7 @@ Pegangan agar semua dokumen tetap konsisten. Jika ada yang berubah, ubah di Exce
 ## Menunggu keputusan tim
 
 1. Sampaikan perubahan platform ke Pak Hari atau asisten jika belum. Spesifikasi membolehkan platform apa pun, tetapi proposal lama menyebut Fabric.
-2. Judul di kolom Title Excel (yang diajukan ke dosen) berbeda dengan judul paper. Pastikan ini boleh, atau samakan.
-3. Periksa bagian Team Contribution di Excel. Isinya disusun dari riwayat commit dan `Tugas.md`.
+2. Periksa bagian Team Contribution di Excel. Isinya disusun dari riwayat commit dan `Tugas.md`.
 
 ## Hasil verifikasi fakta
 
@@ -71,7 +70,7 @@ Dicek langsung pada 5 dan 6 November 2026.
 - EIP-7825 membatasi gas per transaksi 16.777.216 sejak Osaka; dihindari dengan fork Cancun. Default `--rpc-max-logs-range` adalah 5000 blok.
 - Jadwal gas (`Gsset` 20000, `Gcoldsload` 2100, `Gwarmaccess` 100) dari Yellow Paper versi Shanghai.
 - OWASP Smart Contract Top 10 edisi 2026 adalah yang ditautkan spesifikasi (`scs.owasp.org/sctop10`).
-- Metadata referensi dari Crossref dan OpenAlex. Rincian mana yang sudah dibaca penuh ada di catatan akhir `sumber/paper.md`.
+- Metadata referensi dari Crossref dan OpenAlex. Referensi yang baru diperiksa sampai abstrak: [5], [7], [11] sampai [15], dan [21]. Untuk [6] hanya judul dan kata kuncinya yang bisa diperiksa.
 
 ## Log sesi
 
@@ -113,3 +112,52 @@ Nama berkas versi lama (v1, v2, v3, REVISI) di log ini sudah digabung atau dihap
 - Slide oracle dipindah ke depan slide smart contract, dan slide backend ke tepat sebelum demo, supaya slide setiap orang berurutan. Isi slide tidak berubah. Catatan pembicara disamakan dengan naskah.
 - `tools/gabung_video.py` menyambung klip serta menyamakan resolusi, frame rate, dan volume. Diuji dengan lima klip tiruan berformat berbeda, belum dengan rekaman Zoom asli.
 - Tidak ada commit.
+- Lingkungan demo disiapkan di laptop Iqbal: jaringan Besu baru (empat validator *healthy*), kontrak di-deploy di `0x7624947941d2146eBdbe89a8c5A6512A61dA139B`, manifest frontend disinkronkan, dan ketiga layanan lolos uji hidup. Belum ada partisipan, karya, atau pemutaran di jaringan ini.
+- Klip 3 (demo) selesai direkam Iqbal. Semua layanan dan jaringan Besu dihentikan. Data jaringan masih disimpan di `.besu/`, `oracle/data/`, dan `backend/data/` sampai video final jadi.
+
+**20 Desember 2026 (finalisasi paper ke template IEEE).**
+
+- Paper dipindah dari Markdown ke `paper/paper.tex` dengan `IEEEtran.cls` dari `conference-latex-template.zip` dan `references.bib` bergaya `IEEEtran`. `sumber/paper.md` dan `tools/paper_to_ieee.py` dihapus, versi lamanya ada di riwayat git.
+- Judul disamakan dengan judul Excel, dan blok penulis memakai afiliasi serta email std.stei atas permintaan pengguna.
+- Kalimat ditulis ulang agar lebih mengalir. Ditambahkan tabel mitigasi OWASP, persamaan dan contoh sisa pembulatan, tangkapan layar halaman audit, dan analisis kapasitas `L=1`. Kolom calldata dan rincian yang tidak dibahas dihapus. Nomor tabel hasil menjadi IV dan V, gambar batching menjadi 4.
+- Koreksi: dua temuan Slither `incorrect-equality` sebelumnya tidak disebut.
+- Klaim dan angka dicocokkan dengan kode dan `evaluasi/`. `npm test` dijalankan ulang: 31 tes lolos. Evaluasi di Besu tidak diulang. Ke-16 DOI ditemukan di OpenAlex.
+- PDF dikompilasi dengan tectonic 0.15. Belum dicoba di Overleaf.
+- Tidak ada commit.
+
+**20 Desember 2026 (finalisasi User Guide).**
+
+- `sumber/user-guide.md` dirapikan: judul dan identitas kelompok, kolom rujukan bagian per peran, pengantar tiap bagian, tabel akun demo sebelum langkah impor, dan skenario lengkap dalam bentuk tabel per peran. Nomor bagian tidak berubah, jadi rujukan dari TODO dan naskah tetap benar.
+- Ditambahkan: aturan yang sudah diajukan tidak bisa ditarik, satu alamat hanya bisa didaftarkan sekali, alasan `UnknownDsp`, dan akibat menerbitkan rekap di tengah jam. Windows ditulis lewat WSL 2, dan panduan menyebut pengujian hanya di Linux.
+- `tools/buat_pdf.py`: gambar User Guide bernomor dan bisa dipotong lewat judul Markdown (`"atas-bawah"` dalam piksel), tabel tidak terbelah antarhalaman. CSS-nya terpisah, dan teks PDF Excel sudah dibandingkan serta tidak berubah.
+- Isi dicocokkan dengan kode frontend, backend, oracle, dan kontrak. Langkahnya tidak dijalankan ulang di sesi ini (terakhir diuji dari clone baru pada audit 20 Desember), supaya data jaringan demo tidak tersentuh.
+- Tidak ada commit.
+
+**20 Desember 2026 (finalisasi README dan LICENSE).**
+
+- `README.md` ditulis ulang supaya ringkas: deskripsi dengan diagram alur, demo, kebutuhan sistem, enam langkah menjalankan, pengujian, struktur, kontributor, lisensi. Keenam butir lampiran spesifikasi README tercakup, kecuali tautan video yang masih menunggu.
+- Oracle lewat Docker Compose dan skrip evaluasi dipindah ke `docs/integrasi.md`. Rujukan di `evaluasi/README.md` ikut disesuaikan.
+- `LICENSE` (MIT) diisi tahun 2026 dan nama ketiga anggota.
+- README menautkan PDF laporan dan User Guide di `docs/`. Keduanya salinan dari `artifacts/`, jadi salin ulang jika PDF berubah.
+- Typecheck, 31 tes, dan build frontend lolos. Tautan relatif dan nama skrip npm di README sudah dicek. Oracle lewat Docker dan skrip evaluasi tidak dijalankan ulang.
+- Tidak ada commit.
+
+**20 Desember 2026 (pembersihan codebase).**
+
+- Dihapus: `compose.oracle.yml` (alternatif `npm run oracle:start`), `frontend/scripts/mock-playback.mjs` beserta skrip npm-nya (backend asli sudah ada), `docs/deployment.schema.json` (tidak dirujuk kode), `backend/README.md`, `frontend/README.md`, dan dua tipe TypeScript yang tidak terpakai. Semuanya masih ada di riwayat git.
+- `docs/integrasi.md` ditulis ulang menjadi `docs/panduan-teknis.md`, memuat informasi penting dari kedua README yang dihapus.
+- Skrip evaluasi dipindah dari `smart-contract/scripts/` ke `smart-contract/evaluation/`. `genesis-alloc.mjs` menjadi `network/genesis.mjs`.
+- README tidak lagi merujuk `artifacts/`, jadi folder itu bisa dihapus tanpa merusak tautan. Catatan sesi lama di berkas ini masih memakai nama berkas lama.
+- Diuji di salinan bersih tanpa `artifacts/`: `npm ci`, typecheck, 31 tes, dan build frontend lolos. `measure.ts` berjalan di jaringan Hardhat. `evaluate.ts` dan `besu-check.ts` memerlukan Besu dan tidak dijalankan sampai selesai.
+- Tidak ada commit.
+
+**20 Desember 2026 (uji penuh setelah pembersihan).**
+
+- README diikuti dari salinan bersih tanpa `artifacts/` pada jaringan Besu baru (empat validator). Hanya nama proyek Docker dan subnet yang diganti, supaya kontainer dan data demo tidak tersentuh. Keduanya sudah dicek dan tidak berubah.
+- Skenario User Guide bagian 6 dijalankan lewat antarmuka web di Chrome dengan dompet tiruan: artis 60, label 40, tanpa galat browser. Pengiriman ulang berstatus `DUPLICATE`. Ekstensi MetaMask asli tidak diuji ulang (terakhir pada audit 20 Desember).
+- Keempat skrip di `smart-contract/evaluation/` berjalan di Besu. Hasil Python identik dengan `evaluasi/e1-e3-pemeriksaan-python.csv`, dan gas per baris untuk L = 20, 120, 240 sama dengan laporan.
+- User Guide bagian 7 diuji: data bertahan setelah jaringan dihentikan dan dilanjutkan, dan mengulang dari awal berhasil.
+- Memakai Node.js 24.11, sedikit di bawah syarat 24.15 (npm hanya memberi peringatan).
+- Tidak ada perbaikan kode yang diperlukan. Tidak ada commit.
+
+**20 Desember 2026 (commit akhir).** Tautan video (https://youtu.be/RXP23wdU2Hc) dipasang di README. Perubahan sesi ini di-commit atas permintaan pengguna. `artifacts/` belum dihapus dan akan dihapus pengguna sendiri.

@@ -1,0 +1,340 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% Template: IEEE-conference-template-062824. Kompilasi dengan tectonic atau pdfLaTeX + BibTeX (Overleaf).
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+% Tambahan di luar template: pemenggalan kata bahasa Indonesia, tabel, dan URL.
+\usepackage[T1]{fontenc}
+\usepackage[english,indonesian]{babel}
+\usepackage{array,booktabs,tabularx,url}
+\urlstyle{same}
+\graphicspath{{gambar/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\addto\captionsindonesian{%
+  \renewcommand{\abstractname}{Abstract}%
+  \renewcommand{\refname}{References}%
+  \renewcommand{\figurename}{Gambar}%
+  \renewcommand{\tablename}{TABEL}}
+\renewcommand{\IEEEkeywordsname}{Keywords}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\hyphenation{batch batching settle-ment block-chain back-end front-end off-chain wallet oracle}
+\begin{document}
+
+\title{Implementasi Sistem Distribusi Royalti Musik pada Platform Streaming Digital Menggunakan Smart Contract Berbasis Private Blockchain dan Integrasi Oracle untuk Verifikasi Data Pemutaran}
+
+\author{\IEEEauthorblockN{Julius Arthur}
+\IEEEauthorblockA{\textit{Program Studi Teknik Informatika} \\
+\textit{Sekolah Teknik Elektro dan Informatika}\\
+\textit{Institut Teknologi Bandung}\\
+Bandung, Indonesia \\
+13523030@std.stei.itb.ac.id}
+\and
+\IEEEauthorblockN{Muhammad Luqman Hakim}
+\IEEEauthorblockA{\textit{Program Studi Teknik Informatika} \\
+\textit{Sekolah Teknik Elektro dan Informatika}\\
+\textit{Institut Teknologi Bandung}\\
+Bandung, Indonesia \\
+13523044@std.stei.itb.ac.id}
+\and
+\IEEEauthorblockN{Muhammad Iqbal Haidar}
+\IEEEauthorblockA{\textit{Program Studi Teknik Informatika} \\
+\textit{Sekolah Teknik Elektro dan Informatika}\\
+\textit{Institut Teknologi Bandung}\\
+Bandung, Indonesia \\
+13523111@std.stei.itb.ac.id}
+}
+
+\maketitle
+\renewcommand{\arraystretch}{1.12}
+
+\begin{abstract}
+Perhitungan royalti musik bergantung pada laporan pemutaran dari platform \textit{streaming}. Laporan tersebut dapat terkirim berulang atau terlambat, sedangkan aturan bagi hasilnya dapat berubah dari waktu ke waktu. Penelitian ini merancang dan mengimplementasikan aplikasi terdesentralisasi (dApp) untuk distribusi royalti pada \textit{private} Ethereum berbasis Hyperledger Besu dengan empat validator. Oracle mengambil data pemutaran yang telah ditandatangani platform. \textit{Smart contract} kemudian memverifikasi tanda tangan, menolak data berulang, memilih versi aturan sesuai waktu pemutaran, dan membagi royalti ke saldo setiap penerima. Pada pengujian dengan 100 batch data sintetis, seluruh saldo sama dengan hasil kalkulator independen dan ke-120 pengiriman ulang ditolak. Sebagai pembanding, kontrak tanpa deduplikasi membayar berlebih sebesar 117,5\%. Penggabungan 240 baris data dalam satu transaksi menurunkan gas per baris sebesar 78\%, tetapi manfaat tambahannya kecil setelah 60 baris, sedangkan waktu tunggu pengumpulan data terus bertambah. Hasil ini menunjukkan bahwa royalti tetap terbagi dengan tepat walaupun pengiriman datanya tidak andal, selama data yang dilaporkan platform benar.
+\end{abstract}
+
+\begin{IEEEkeywords}
+blockchain, dApps, oracle, royalti musik, smart contract
+\end{IEEEkeywords}
+
+\section{Introduction}
+Layanan \textit{streaming} kini menyumbang sekitar tiga perempat pendapatan musik rekaman \cite{arenal2024}. Meskipun cara menikmati musik sudah berubah, royaltinya masih melewati rantai distribusi yang panjang. \textit{Digital Service Provider} (DSP) mengumpulkan data pemutaran, lalu mengirim laporan beserta dana agregat kepada distributor, \textit{record label}, \textit{publisher}, dan lembaga manajemen kolektif (LMK) sebelum dana tersebut sampai ke kreator. Setiap pihak mencocokkan laporan dengan basis data dan kontraknya sendiri. Akibatnya, pembayaran sering tertunda dan kreator sulit memeriksa perhitungannya \cite{arenal2024,ciriello2023}. Royalti yang tidak teralokasi bahkan diperkirakan melebihi satu miliar dolar AS per tahun \cite{ciriello2023}. Di Indonesia, pengelolaan royalti telah diatur melalui UU No.~28 Tahun 2014 dan PP No.~56 Tahun 2021, tetapi pelacakannya masih banyak bergantung pada cara manual \cite{marseda2025}.
+
+Upaya membangun basis data hak musik secara terpusat telah beberapa kali gagal karena persoalan tata kelola, pendanaan, dan insentif \cite{arenal2024,ciriello2023,kapsoulis2020}. Blockchain menawarkan pendekatan yang berbeda. Semua pihak berbagi buku besar yang sama, riwayatnya sulit diubah, dan aturan pembagian dijalankan oleh \textit{smart contract} dengan hasil yang sama bagi semua anggota \cite{ciriello2023,kapsoulis2020}. Jaringan \textit{permissioned} cocok untuk kebutuhan ini karena anggotanya sudah saling dikenal dan data komersialnya tidak perlu dibuka ke publik \cite{kapsoulis2020}.
+
+Namun, memindahkan aturan bagi hasil ke blockchain belum menjamin pembayaran yang tepat. Data pemutaran tetap berasal dari luar blockchain dan dikirim per kelompok data (batch) melalui jaringan yang dapat gagal. Pengirim yang tidak menerima balasan akan mengirim ulang data, sehingga royalti yang sama berisiko dibayar dua kali. Data juga dapat tiba setelah aturan bagi hasil berubah, sehingga berisiko dihitung dengan aturan yang salah. Selain itu, pembagian bilangan bulat dapat menyisakan pecahan yang perlu dicatat. Penelitian yang ada lebih banyak membahas prinsip desain \cite{ciriello2023}, konflik klaim hak \cite{kapsoulis2020}, atau pembayaran pada jaringan publik \cite{zhao2018,halgamuge2022}, sedangkan ketepatan pembayaran pada kondisi tersebut masih jarang diuji.
+
+Berdasarkan celah tersebut, penelitian ini menjawab dua pertanyaan:
+\begin{itemize}
+\item \textbf{RQ1:} Apakah batch ID dan versi aturan menghasilkan pembagian yang tepat tanpa pembayaran ganda?
+\item \textbf{RQ2:} Bagaimana \textit{batching} memengaruhi latensi dan \textit{overhead} settlement?
+\end{itemize}
+Settlement di sini berarti proses mengubah data pemutaran menjadi kredit royalti di saldo penerima, sedangkan \textit{batching} berarti menggabungkan beberapa baris data dalam satu transaksi.
+
+Kontribusi penelitian ini adalah (1) \textit{smart contract} yang menolak data berulang dan memilih versi aturan berdasarkan periode pemutaran, (2) kebijakan sisa pembulatan yang tercatat dan dapat diaudit, (3) oracle yang memverifikasi tanda tangan DSP dan menangani kegagalan API, serta (4) implementasi lengkap beserta evaluasinya pada jaringan Besu.
+
+\section{Related Work}
+\subsection{Blockchain untuk Hak Musik}
+Ciriello dkk. \cite{ciriello2023} merumuskan prinsip desain sistem pengelolaan hak musik terdesentralisasi, termasuk pembayaran royalti otomatis melalui \textit{smart contract}. Prinsip tersebut dievaluasi bersama pakar, tetapi belum diimplementasikan. Dari sisi adopsi, Arenal dkk. \cite{arenal2024} memetakan proyek blockchain di lingkungan LMK dan menemukan bahwa sebagian besar masih berupa riset atau pilot, dengan tata kelola dan kualitas data sebagai hambatan utama. Temuan ini menjadi batas bagi klaim kami: sistem menjaga ketepatan perhitungan atas data yang masuk, bukan kebenaran data itu sendiri.
+
+Beberapa penelitian telah sampai pada tahap implementasi. Kapsoulis dkk. \cite{kapsoulis2020} membangun aplikasi di Quorum untuk mendeteksi konflik klaim hak. Platformnya paling mirip dengan penelitian ini karena sama-sama memakai Ethereum \textit{permissioned}, tetapi integrasi dengan sumber data eksternal masih menjadi rencana lanjutan. Xiao dkk. \cite{xiao2023} memadukan Hyperledger Fabric dan \textit{edge computing} untuk menyimpan bukti hak cipta berbasis sidik audio. Keduanya menangani pencatatan hak, bukan pembayaran berdasarkan pemakaian.
+
+\subsection{Pembayaran Royalti Otomatis}
+BMCProtector \cite{zhao2018} memakai Ethereum untuk mengelola hak cipta dan membayar royalti secara otomatis, sedangkan Halgamuge dan Guruge \cite{halgamuge2022} merancang mekanisme imbalan musik pada blockchain publik. Cherdakov dkk. \cite{cherdakov2023} lebih dekat dengan penelitian ini karena kontraknya di Polygon mengambil jumlah pemutaran melalui oracle Chainlink. Akan tetapi, evaluasinya berfokus pada biaya gas dan belum membahas data yang berulang atau terlambat.
+
+Pada jaringan \textit{permissioned}, DeRo \cite{shah2026} mengusulkan verifikasi data dari beberapa sumber dan pemrosesan batch, tetapi masih berupa rancangan konseptual. Choi dkk. \cite{choi2026} membuat prototipe Fabric yang membuktikan konsistensi aturan settlement tanpa membuka data mentah melalui \textit{zero-knowledge proof}. Data ujinya belum mencakup anomali seperti pemutaran duplikat.
+
+\subsection{Oracle dan Kinerja Private Ethereum}
+\textit{Smart contract} tidak dapat mengakses data luar secara langsung sehingga bergantung pada oracle, yang selalu berisiko membawa data keliru atau berbahaya \cite{albreiki2020}. Karena itu, proses memasukkan data ke blockchain perlu memenuhi syarat kepercayaan tertentu \cite{heiss2019}, dan dampak masalah oracle mengecil pada sistem yang lebih tepercaya \cite{caldarelli2020}.
+
+Mengenai kinerja, Fan dkk. \cite{fan2022} menunjukkan bahwa waktu blok dan ukuran blok termasuk faktor yang paling menentukan kinerja Hyperledger Besu. iBatch \cite{wang2021} menghemat 14,6--59,1\% gas per pemanggilan kontrak dengan menggabungkan beberapa pemanggilan, dengan konsekuensi waktu tunda sekitar dua menit. Kedua temuan ini menjadi dasar pemilihan ukuran batch dan waktu blok sebagai faktor evaluasi kami.
+
+\subsection{Posisi Penelitian}
+Tabel~\ref{tab:related} membandingkan penelitian ini dengan karya yang paling dekat. Sejauh penelusuran kami, belum ada karya yang menggabungkan penolakan data berulang, pemilihan versi aturan menurut periode pemutaran, dan pencatatan sisa pembulatan, lalu menguji hasilnya terhadap perhitungan independen pada jaringan \textit{permissioned}.
+
+\begin{table*}[t]
+\caption{Perbandingan dengan Karya Terkait}
+\label{tab:related}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\hsize=.75\hsize}Y>{\hsize=.95\hsize}Y>{\hsize=1.05\hsize}Y>{\hsize=1.05\hsize}Y>{\hsize=1.2\hsize}Y@{}}
+\toprule
+\textbf{Karya} & \textbf{Platform} & \textbf{Fokus} & \textbf{Sumber data pemakaian} & \textbf{Data berulang dan terlambat} & \textbf{Versi aturan dan sisa pembulatan} \\
+\midrule
+Kapsoulis dkk. \cite{kapsoulis2020} & Quorum & Konflik klaim hak & Tanpa oracle & Tidak dibahas & Deteksi total klaim berlebih \\
+Cherdakov dkk. \cite{cherdakov2023} & Polygon & Distribusi royalti & Oracle Chainlink & Tidak dibahas & Persentase dapat diubah, tanpa versi per periode \\
+DeRo \cite{shah2026} & \textit{Permissioned}, PBFT & Distribusi royalti & Laporan beberapa sumber & Tidak dibahas & Tidak dibahas \\
+Choi dkk. \cite{choi2026} & Hyperledger Fabric & Verifikasi settlement privat & Log dalam \textit{Merkle tree} & Duplikat belum diuji & Konsistensi aturan dibuktikan \\
+\textbf{Penelitian ini} & Hyperledger Besu & Ketepatan settlement & Oracle dengan batch bertanda tangan DSP & Ditolak di dua tingkat, dihitung menurut periode & Versi \textit{append-only}, sisa tercatat \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Methodology / System Design}
+\subsection{Pendekatan dan Asumsi}
+Penelitian dilakukan dalam tiga tahap. Kami terlebih dahulu menurunkan kebutuhan sistem dari masalah pada Bagian I, lalu membangun prototipe yang mencakup seluruh alur dari pemutaran lagu sampai kredit royalti, dan terakhir mengujinya untuk menjawab RQ1 dan RQ2.
+
+Sistem dirancang untuk konsorsium empat organisasi, yaitu distributor, \textit{record label}, \textit{publisher}, dan LMK. Kreator ikut serta melalui \textit{wallet} masing-masing. Peran DSP dijalankan oleh backend pemutaran yang kami bangun sendiri, sehingga data pemakaian berasal dari lagu yang diputar di aplikasi. Laporan DSP dianggap sebagai sumber resmi. Sebaliknya, pengirimannya dianggap tidak andal: batch dapat berulang, terlambat, atau gagal terkirim, dan oracle dapat mati atau disusupi. Royalti dicatat sebagai saldo simulasi, bukan uang nyata.
+
+\subsection{Arsitektur Sistem}
+Gambar~\ref{fig:arsitektur} menunjukkan arsitektur sistem. Kami memilih Hyperledger Besu karena mendukung konsensus QBFT untuk jaringan privat dan tetap kompatibel dengan Solidity serta MetaMask. Setiap organisasi mengoperasikan satu validator. Dengan empat validator, jaringan tetap berjalan walaupun satu validator gagal, dan blok langsung final setelah disetujui sedikitnya tiga validator \cite{besu}. Hanya node pada daftar izin (\textit{allowlist}) yang dapat bergabung. Koin pada jaringan ini tidak bernilai uang, tetapi gas tetap dihitung oleh Ethereum Virtual Machine (EVM) \cite{wood2025} sehingga dapat dipakai sebagai ukuran \textit{overhead}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig1-arsitektur-final.pdf}
+\caption{Arsitektur sistem distribusi royalti.}
+\label{fig:arsitektur}
+\end{figure}
+
+\subsection{Frontend dan Integrasi Wallet}
+Frontend berupa aplikasi web yang dibangun dengan React dan wagmi. Pendengar dapat membuka katalog dan memutar lagu tanpa login. Anggota konsorsium dan kreator menghubungkan MetaMask untuk mendaftarkan karya, mengajukan atau menyetujui aturan bagi hasil, serta memantau saldo. Alamat \textit{wallet} menjadi identitas pengguna, sedangkan kunci privat tetap tersimpan di MetaMask. Sebelum pengguna diminta menandatangani, aplikasi menyimulasikan transaksi agar kesalahan terlihat lebih awal. Status transaksi kemudian ditampilkan sampai transaksi masuk blok. Saldo dan riwayat dibaca langsung dari jaringan Besu, bukan dari basis data terpisah.
+
+\subsection{Backend Pemutaran}
+Backend menyajikan audio melalui sesi bertoken dan mencatat pemutaran di sisi server, sehingga frontend tidak dapat mengirim angka pemutaran sendiri. Audio dikirim sesuai laju putar, dan satu sesi dihitung sebagai satu pemutaran setelah berjalan 10 detik. Pemutaran direkap per karya dan jam. Setelah suatu jam berakhir, rekapnya diterbitkan sebagai batch yang ditandatangani dengan kunci DSP. Satu batch memuat satu atau beberapa baris, dan setiap baris menyatakan jumlah pemutaran satu karya dalam satu jam.
+
+\subsection{Smart Contract}
+Seluruh aturan bisnis ditempatkan dalam satu kontrak bernama \texttt{RoyaltyDistribution}. Method utamanya dirangkum pada Tabel~\ref{tab:method}. Alurnya dimulai dari pendaftaran partisipan, DSP, dan karya. Pendaftar karya lalu mengajukan aturan bagi hasil, yang baru aktif setelah disetujui seluruh penerimanya.
+
+\begin{table}[t]
+\caption{Method Utama Smart Contract}
+\label{tab:method}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}l>{\hsize=.85\hsize}Y>{\hsize=1.15\hsize}Y@{}}
+\toprule
+\textbf{Method} & \textbf{Pemanggil} & \textbf{Fungsi} \\
+\midrule
+\texttt{registerParticipant} & Admin (LMK) & Mengikat alamat \textit{wallet} ke peran \\
+\texttt{registerDsp} & Admin (LMK) & Mendaftarkan kunci dan tarif DSP \\
+\texttt{fundPool} & Admin (LMK) & Mengisi saldo simulasi DSP \\
+\texttt{createWork} & Label, publisher, distributor & Mendaftarkan karya \\
+\texttt{proposeSplitRule} & Pendaftar karya & Mengajukan versi aturan baru \\
+\texttt{approveSplitRule} & Penerima royalti & Menyetujui aturan \\
+\texttt{submitBatch} & Oracle & Memverifikasi batch dan membagi royalti \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Aturan bersifat \textit{append-only}: perubahan selalu dicatat sebagai versi baru dengan periode mulai berlaku. Versi baru tidak dapat berlaku surut terhadap periode yang sudah diselesaikan. Dengan cara ini, data yang terlambat tetap dihitung dengan aturan yang berlaku saat lagu diputar, bukan saat data tiba.
+
+Settlement dilakukan oleh \texttt{submitBatch} dalam satu transaksi dengan urutan berikut:
+\begin{enumerate}
+\item memastikan pengirim memiliki peran oracle dan tanda tangan DSP atas isi batch sah;
+\item menolak batch ID yang sudah pernah diproses;
+\item memeriksa setiap baris, termasuk menolak kombinasi karya, DSP, dan periode yang sudah pernah dibayar;
+\item memilih versi aturan dari periode pemutaran, lalu menghitung nilai bruto dan membaginya; serta
+\item mengurangi saldo DSP, mengkredit penerima, dan menerbitkan \textit{event}.
+\end{enumerate}
+Jika satu langkah gagal, seluruh transaksi dibatalkan. Pemeriksaan ketiga diperlukan karena batch ID saja tidak dapat mengenali data lama yang dikirim ulang dengan ID baru.
+
+\subsection{Pembagian Royalti dan Sisa Pembulatan}
+Setiap aturan berisi bobot $b_i$ untuk penerima ke-$i$ dalam \textit{basis points}, dengan total 10.000. Solidity hanya mengenal bilangan bulat, sehingga pembagian langsung pada setiap baris akan terus menyisakan pecahan. Kebijakan bawaan sistem, \textit{carry forward}, mengatasinya dengan menghitung hak penerima dari akumulasi nilai bruto $C$ pada setiap versi aturan:
+\begin{equation}
+H_i(C) = \left\lfloor \frac{C\, b_i}{10\,000} \right\rfloor. \label{eq:hak}
+\end{equation}
+Saat baris baru bernilai bruto $G$ masuk, penerima memperoleh selisih antara hak yang baru dan yang lama:
+\begin{equation}
+p_i = H_i(C + G) - H_i(C). \label{eq:bayar}
+\end{equation}
+
+Sebagai contoh, bobot 50/30/20 dengan nilai bruto 7 menghasilkan pembayaran 3, 2, dan 1 dengan sisa 1. Ketika nilai bruto 3 masuk berikutnya, pembayarannya menjadi 2, 1, dan 1, sehingga sisa sebelumnya ikut terbagi. Pada setiap versi aturan dengan $n$ penerima, sisanya tidak pernah melebihi $n-1$ unit dan hasil akhirnya tidak bergantung pada urutan kedatangan batch. Sebagai pembanding, kontrak juga menyediakan kebijakan \textit{designated account}, yaitu membagi setiap baris secara terpisah dan memberikan sisanya kepada satu akun yang ditunjuk.
+
+\subsection{Oracle dan Integrasi Off-chain}
+Oracle mengambil batch dari backend setiap 60 detik melalui \textit{endpoint} berikut, yang dilindungi API key:
+\begin{center}
+\texttt{GET /v1/batches?after=\{cursor\}\&limit=\{n\}}
+\end{center}
+Respons API berbentuk JSON dengan struktur berikut:
+{\footnotesize
+\begin{verbatim}
+{ "items": [{
+    "batch": {
+      "batchId": "DSP01-IDA012600001-499360",
+      "dspId": "DSP01",
+      "lines": [{ "workId": "IDA012600001",
+                  "period": 499360,
+                  "playCount": 1 }] },
+    "signature": "0x<ECDSA, 65 byte>" }],
+  "nextCursor": "1" }
+\end{verbatim}
+}
+Nilai \texttt{period} adalah jumlah jam sejak \textit{Unix epoch} dalam UTC, sedangkan \texttt{nextCursor} menandai posisi pengambilan berikutnya. Tanda tangan mengikuti standar EIP-712 \cite{eip712} yang memuat chain ID dan alamat kontrak, sehingga tidak dapat dipakai ulang pada jaringan atau kontrak lain.
+
+Gambar~\ref{fig:settlement} menunjukkan alur settlement. Oracle memeriksa format dan tanda tangan setiap batch, menyimpannya dalam antrean SQLite, lalu mengirimkannya satu per satu. Jika API gagal, oracle mencoba ulang sampai tiga kali dengan jeda yang semakin panjang, kemudian beralih ke URL cadangan bila tersedia. Sumber yang gagal lima kali berturut-turut dihentikan sementara selama 60 detik. Oracle boleh mengirim batch lebih dari sekali, misalnya setelah mati mendadak, karena kontrak memastikan pembayarannya hanya terjadi satu kali.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.94\columnwidth]{fig2-settlement-final.pdf}
+\caption{Alur settlement dari pengambilan data sampai kredit saldo.}
+\label{fig:settlement}
+\end{figure}
+
+\subsection{Rancangan Keamanan}
+Rancangan keamanan mengacu pada OWASP Smart Contract Top 10 \cite{owasp}. Tabel~\ref{tab:owasp} merangkum risiko yang relevan beserta mitigasinya. Perhatian khusus diberikan pada manipulasi oracle \cite{scsfg}. Karena kontrak memeriksa ulang tanda tangan DSP, oracle yang disusupi dapat menunda batch, tetapi tidak dapat mengubah isinya. Penggabungan nilai dari beberapa oracle, yang lazim pada data harga, tidak kami terapkan karena data pemutaran hanya dimiliki DSP yang bersangkutan.
+
+\begin{table}[t]
+\caption{Mitigasi Risiko OWASP Smart Contract Top 10}
+\label{tab:owasp}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\hsize=.72\hsize}Y>{\hsize=1.28\hsize}Y@{}}
+\toprule
+\textbf{Risiko} & \textbf{Penerapan pada kontrak} \\
+\midrule
+SC01 Access Control & Pemisahan peran admin, oracle, pendaftar karya, dan penerima \\
+SC02 Business Logic & Deduplikasi dua tingkat dan aturan yang tidak berlaku surut \\
+SC03 Price Oracle Manipulation & Verifikasi tanda tangan DSP dan batas jumlah pemutaran per baris \\
+SC05 Input Validation & Pemeriksaan bobot, alamat, periode, dan jumlah baris \\
+SC07 Arithmetic, SC09 Overflow & Perhitungan bilangan bulat dengan sisa tercatat dan pemeriksaan bawaan Solidity 0.8 \\
+SC04, SC06, SC08, SC10 & Tidak berlaku karena kontrak tidak memakai \textit{flash loan}, panggilan ke kontrak lain, atau \textit{proxy} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Implementation and Evaluation}
+\subsection{Implementasi dan Lingkungan Uji}
+Kontrak ditulis dengan Solidity 0.8.38 dan OpenZeppelin 5.6.1, lalu dipasang melalui Hardhat. Backend dan oracle dibangun dengan Node.js dan TypeScript. Seluruh pengujian berjalan pada satu laptop (Intel Core Ultra 7 155H, RAM 15~GB) dengan empat validator Besu 26.11.0 di dalam Docker dan waktu blok 2 detik.
+
+Kami terlebih dahulu menguji alur lengkap melalui antarmuka web dengan MetaMask. Satu pemutaran bertarif 100 unit dengan aturan 60/40 menghasilkan kredit 60 unit untuk artis dan 40 unit untuk label. Hasilnya dapat ditelusuri pada halaman audit, seperti terlihat pada Gambar~\ref{fig:audit}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.88\textwidth]{fig4-audit.png}
+\caption{Halaman audit yang dibaca langsung dari \textit{event} blockchain setelah satu pemutaran diselesaikan.}
+\label{fig:audit}
+\end{figure*}
+
+\subsection{Ketepatan Settlement (RQ1)}
+Dataset sintetis untuk RQ1 terdiri atas 100 batch berisi 500 baris dari 5 karya, masing-masing dengan 3 atau 6 penerima. Sebanyak 30 batch sengaja diberi nilai di bawah 10 unit agar pembulatan sering terjadi. Dua karya berganti aturan di tengah dataset, dan 10 batch dari masa aturan lama dikirim setelah aturan baru mulai dipakai. Saldo akhir dibandingkan dengan kalkulator Python yang ditulis terpisah dari kontrak. Kami juga menjalankan varian kontrak tanpa deduplikasi sebagai pembanding. Untuk menguji pengiriman bersamaan, dua akun oracle mengirim batch yang sama pada waktu yang sama. Pengiriman ulang dikirim langsung sebagai transaksi tanpa pemeriksaan awal oracle, sehingga penolakannya murni berasal dari kontrak.
+
+\begin{table}[t]
+\caption{Hasil Uji Ketepatan Settlement}
+\label{tab:rq1}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Skenario} & \textbf{Dikirim} & \textbf{Diterima} & \textbf{Selisih (unit)} \\
+\midrule
+Normal, dengan 10 batch terlambat & 100 & 100 & 0 \\
+Urutan acak & 100 & 100 & 0 \\
+Kirim ulang, ID sama & 100 & 0 & 0 \\
+Kirim ulang, ID baru & 20 & 0 & 0 \\
+Kirim bersamaan (10 pasang) & 20 & 10 & 0 \\
+Tanpa deduplikasi & 220 & 220 & 1.052.759 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tabel~\ref{tab:rq1} menunjukkan bahwa saldo kontrak selalu sama dengan perhitungan independen, baik ketika batch terlambat maupun ketika urutannya diacak. Seluruh baris memakai versi aturan yang benar. Pada skenario normal, total kredit 895.818 unit ditambah sisa 13 unit tepat sama dengan nilai bruto 895.831 unit. Semua pengiriman ulang ditolak, dan dari setiap pasang batch yang dikirim bersamaan hanya satu yang diterima. Sebaliknya, kontrak tanpa deduplikasi membayar berlebih 1.052.759 unit atau 117,5\% dari nilai yang seharusnya.
+
+Kebijakan sisa pembulatan juga berpengaruh nyata. Dengan \textit{carry forward}, selisih terbesar antara saldo penerima dan bagian idealnya hanya 3,4 unit. Dengan \textit{designated account}, selisihnya mencapai 815,2 unit karena sisa setiap baris selalu jatuh ke satu akun. Berdasarkan hasil ini, jawaban RQ1 adalah ya untuk seluruh skenario yang diuji, dengan catatan bahwa batch ID perlu dilengkapi pemeriksaan per baris.
+
+\subsection{Pengaruh Batching (RQ2)}
+Untuk RQ2, beban tetap sebanyak 240 baris (5 karya selama 48 jam) diselesaikan dengan ukuran batch $L$ yang berbeda. Latensi diukur sejak transaksi dikirim sampai \textit{receipt} diterima. Pengukuran diulang lima kali, kecuali untuk $L=1$ yang sudah terdiri atas 240 transaksi. Selain itu, kami menghitung waktu tunggu baris pertama sampai batch penuh dengan asumsi lima baris baru per jam.
+
+\begin{table}[t]
+\caption{Pengaruh Ukuran Batch pada 240 Baris}
+\label{tab:rq2}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{\textbf{Latensi (s)}} & \textbf{Waktu} \\
+\cmidrule(lr){4-5}
+$L$ & \textbf{Transaksi} & \textbf{Gas per baris} & \textbf{Blok 2 s} & \textbf{Blok 1 s} & \textbf{total (s)$^{\mathrm{a}}$} \\
+\midrule
+1 & 240 & 220.933 & 2,00 & 1,00 & 479,8 \\
+5 & 48 & 101.265 & 2,00 & 1,00 & 96,0 \\
+20 & 12 & 60.714 & 2,00 & 1,00 & 24,0 \\
+60 & 4 & 51.716 & 2,01 & 1,02 & 8,1 \\
+120 & 2 & 49.486 & 2,04 & 1,03 & 4,1 \\
+240 & 1 & 48.405 & 2,17 & 1,09 & 2,2 \\
+\bottomrule
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{$^{\mathrm{a}}$Pengiriman serial dengan waktu blok 2 detik.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig3-batching.pdf}
+\caption{Gas per baris yang terukur dan waktu tunggu baris pertama yang dihitung untuk setiap ukuran batch.}
+\label{fig:batching}
+\end{figure}
+
+Hasil pada Tabel~\ref{tab:rq2} dan Gambar~\ref{fig:batching} memperlihatkan tiga hal. Pertama, gas per baris turun 78\% dari $L=1$ ke $L=240$ karena biaya dasar transaksi, verifikasi tanda tangan, dan pencatatan batch ditanggung bersama. Sebagian besar penghematan sudah tercapai pada $L=20$, sedangkan dari $L=60$ ke $L=240$ penurunannya tinggal 6\%.
+
+Kedua, latensi setiap transaksi hampir seluruhnya mengikuti waktu blok. Transaksi terbesar, yang memakai 11,6 juta gas, hanya lebih lambat sekitar 0,2 detik. Manfaat \textit{batching} lebih terlihat pada waktu total, yang turun dari 479,8 menjadi 2,2 detik karena oracle mengirim batch satu per satu.
+
+Ketiga, batch yang lebih besar harus menunggu lebih lama sampai penuh. Baris pertama menunggu 11,8 jam pada $L=60$ dan hampir dua hari pada $L=240$. Untuk beban ini, ukuran batch antara 20 dan 60 baris memberikan sebagian besar penghematan dengan penundaan di bawah setengah hari.
+
+\subsection{Kegagalan dan Keamanan}
+Ketahanan oracle diuji dengan 20 batch pada empat gangguan: API yang sesekali mengembalikan galat 5xx, respons JSON yang rusak, alamat utama yang mati, dan API yang mati total selama 60 detik. Pada semua kasus, seluruh batch akhirnya terselesaikan dengan saldo yang benar. Selama API mati total, oracle tidak mengirim transaksi apa pun, dan batch pertama terselesaikan pada detik ke-71,8, yaitu sekitar 12 detik setelah API pulih.
+
+Di sisi jaringan, satu validator yang mati tidak menghentikan settlement, tetapi latensinya naik menjadi 4,7 detik. Ketika dua validator mati, jaringan berhenti membuat blok sesuai sifat QBFT dan saldo tidak berubah. Transaksi yang tertunda baru masuk blok 67,8 detik setelah kedua validator dihidupkan kembali. Log \textit{event} pada keempat validator juga identik.
+
+Untuk keamanan, 19 tes kontrak dan integrasi serta 12 tes oracle dan backend lolos, dengan cakupan 97,6\% baris kode kontrak. Tes tersebut mencakup akses oleh peran yang salah, masukan tidak valid, serta tanda tangan dari kontrak atau jaringan lain. Analisis statis dengan Slither \cite{feist2019} tidak menemukan masalah tingkat tinggi, tetapi melaporkan 9 temuan menengah dan 4 rendah. Setelah kami tinjau satu per satu, semuanya berasal dari pola yang memang disengaja, seperti variabel lokal yang bernilai awal nol, perbandingan nilai secara persis, dan pemakaian waktu blok untuk periode berskala jam.
+
+\section{Discussion}
+Hasil RQ1 menunjukkan bahwa perlindungan terhadap pembayaran ganda sebaiknya berada di kontrak, bukan di oracle. Dengan pembagian tugas ini, oracle boleh mengirim ulang setiap kali statusnya tidak pasti tanpa membahayakan saldo. Pemeriksaan di tingkat baris juga terbukti perlu, karena 20 batch yang dikirim ulang dengan ID baru lolos dari pemeriksaan batch ID, lalu tertahan di tingkat tersebut.
+
+Hasil RQ2 menunjukkan bahwa konsekuensi utama \textit{batching} bukan latensi blockchain, melainkan waktu menunggu data terkumpul. Pola ini sejalan dengan iBatch \cite{wang2021}, yang juga menukar penghematan gas dengan waktu tunda. Penghematan kami lebih besar, tetapi tidak dapat dibandingkan langsung karena semua baris dalam satu batch berbagi satu tanda tangan dan satu catatan settlement.
+
+Meskipun demikian, backend kami menerbitkan satu karya per batch, yaitu titik dengan gas per baris tertinggi. Pilihan ini diambil karena \texttt{submitBatch} bersifat atomik, sehingga satu karya tanpa aturan aktif akan menggagalkan seluruh batch. Pada jaringan privat, isolasi kegagalan lebih penting daripada penghematan gas yang tidak bernilai uang. Konsekuensinya adalah kapasitas: dengan satu transaksi setiap blok 2 detik, sistem hanya mampu menyelesaikan sekitar 1.800 batch per jam, atau 1.800 karya berbeda yang diputar pada jam tersebut.
+
+Selama implementasi, tantangan teknis terbesar adalah memastikan status transaksi ketika oracle mati di tengah pengiriman. Kami mengatasinya dengan menyimpan transaksi yang sudah ditandatangani beserta \textit{hash}-nya sebelum dikirim. Setelah hidup kembali, oracle memeriksa \textit{hash} tersebut dan mengirim ulang transaksi yang sama bila belum tercatat. Tantangan lainnya adalah mencegah pemutaran palsu tanpa mewajibkan login. Pengiriman audio sesuai laju putar memaksa setiap pemutaran memakai koneksi nyata selama 10 detik, tetapi tidak membuktikan bahwa lagunya benar-benar didengarkan.
+
+Penelitian ini memiliki beberapa keterbatasan. Semua validator berjalan pada satu mesin, sehingga latensi jaringan antarorganisasi belum terukur. Data evaluasi bersifat sintetis dan hanya melibatkan satu DSP. Kontrak tidak dapat mendeteksi DSP yang melaporkan angka keliru tetapi masih wajar, dan belum mendukung koreksi setelah settlement maupun penggantian kunci DSP. Peran admin dipegang satu akun LMK sehingga masih menjadi titik kepercayaan. Terakhir, saldo belum terhubung dengan pembayaran nyata dan kontrak belum diaudit pihak ketiga.
+
+\section{Conclusion and Future Work}
+Penelitian ini menghasilkan dApp distribusi royalti musik pada \textit{private} Ethereum yang menghubungkan pemutaran lagu, oracle, dan \textit{smart contract} dalam satu alur. Untuk RQ1, batch ID dan versi aturan yang dilengkapi pemeriksaan per baris menghasilkan saldo yang sama persis dengan perhitungan independen. Tidak ada pembayaran ganda, termasuk ketika batch terlambat, berulang, atau dikirim bersamaan. Untuk RQ2, \textit{batching} menurunkan gas per baris hingga 78\% dengan manfaat yang mengecil setelah 60 baris. Latensi transaksi tetap mengikuti waktu blok, sehingga waktu pengumpulan data menjadi penundaan utama.
+
+Pengembangan berikutnya dapat diarahkan pada ukuran batch adaptif yang hanya menggabungkan karya dengan aturan aktif, \textit{multisig} untuk peran admin, serta mekanisme koreksi data dan penggantian kunci DSP. Pengujian pada beberapa mesin dengan data pemakaian nyata dan pembanding dari pemantau independen juga diperlukan sebelum sistem ini dapat diterapkan.
+
+\begin{otherlanguage*}{english}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{otherlanguage*}
+
+\end{document}

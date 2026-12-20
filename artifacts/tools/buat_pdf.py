@@ -1,10 +1,12 @@
-"""Membuat tiga PDF final dari folder sumber/.
+"""Membuat tiga PDF final: Excel dan User Guide dari sumber/, paper dari paper/paper.tex (template IEEE).
 
 Pemakaian: uv run --with markdown tools/buat_pdf.py [excel] [paper] [user-guide]
 Excel dan User Guide memerlukan google-chrome. Paper memerlukan tectonic di PATH atau di variabel TECTONIC.
 """
 import os
 import pathlib
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,29 +33,44 @@ img { display: block; max-width: 100%; max-height: 102mm; margin: 6pt auto 10pt;
 blockquote { margin: 0 0 9pt; padding: 6pt 10pt; border-left: 3px solid #c77700; background: #fff7e8; } blockquote p { margin: 0; }
 a { color: #1a4fa0; }
 """
+CSS_USER_GUIDE = """
+body { counter-reset: gambar; }
+h1 { margin-bottom: 4pt; } h1 + p { font-size: 12pt; font-weight: bold; } h1 + p + p { color: #444; }
+figure { margin: 6pt 0 11pt; break-inside: avoid; text-align: center; } figure img { margin: 0 auto 4pt; max-height: 74mm; }
+figcaption { font-size: 9pt; color: #444; } figcaption::before { counter-increment: gambar; content: "Gambar " counter(gambar) ". "; font-weight: bold; }
+p:has(+ pre, + table, + ol, + figure) { break-after: avoid; } p, li { orphans: 3; widows: 3; } li, table { break-inside: avoid; }
+"""
+
+
+def gambar(match):
+    """Gambar menjadi figure bernomor. Judul "atas-bawah" pada Markdown menentukan baris piksel yang ditampilkan."""
+    alt, src, crop = match.groups()
+    top, bottom = crop.split("-") if crop else (0, 0)
+    style = f" style='object-view-box: inset({top}px 0 calc(100% - {bottom}px) 0)'" if crop else ""
+    return f"<figure><img src='{src}' alt='{alt}'{style}><figcaption>{alt}</figcaption></figure>"
 
 
 def html_pdf(name, target):
     import markdown
     body = markdown.markdown((SRC / f"{name}.md").read_text(), extensions=["tables", "fenced_code", "sane_lists", "nl2br"])
+    css = CSS
+    if name == "user-guide":
+        css += CSS_USER_GUIDE
+        body = re.sub(r'<p><img alt="([^"]*)" src="([^"]*)"(?: title="([^"]*)")? /></p>', gambar, body)
     title = target.stem
     with tempfile.NamedTemporaryFile("w", suffix=".html", dir=SRC, delete=False) as f:
-        f.write(f"<!doctype html><html lang='id'><meta charset='utf-8'><title>{title}</title><style>{CSS}</style><body>{body}")
+        f.write(f"<!doctype html><html lang='id'><meta charset='utf-8'><title>{title}</title><style>{css}</style><body>{body}")
     try:
-        subprocess.run(["google-chrome", "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={target}",
+        subprocess.run(["google-chrome", "--headless", "--disable-gpu", "--no-pdf-header-footer", "--generate-pdf-document-outline", f"--print-to-pdf={target}",
                         pathlib.Path(f.name).as_uri()], check=True, stderr=subprocess.DEVNULL)
     finally:
         os.unlink(f.name)
 
 
 def paper_pdf(target):
-    tex = SRC / "paper.tex"
-    try:
-        subprocess.run([sys.executable, ROOT / "tools/paper_to_ieee.py", SRC / "paper.md", tex], check=True)
-        subprocess.run([os.environ.get("TECTONIC", "tectonic"), tex], check=True, cwd=SRC)
-        (SRC / "paper.pdf").replace(target)
-    finally:
-        tex.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory() as out:
+        subprocess.run([os.environ.get("TECTONIC", "tectonic"), "-o", out, "paper.tex"], check=True, cwd=ROOT / "paper")
+        shutil.copyfile(pathlib.Path(out) / "paper.pdf", target)
 
 
 for name in sys.argv[1:] or NAMES:
