@@ -37,17 +37,18 @@ Alur ini sudah lolos uji otomatis dengan ekstensi MetaMask 13.61.1 asli (audit 2
 
 Cara merevisi PDF: ubah teks di `sumber/`, lalu jalankan `uv run --with markdown tools/buat_pdf.py` dari folder `artifacts/`. Paper memerlukan `tectonic`.
 
-## 4. Video (semua)
+## 4. Video (direkam masing-masing, lalu digabung)
 
-Naskah ada di `[Video] Naskah.md`, perkiraan 15 menit, batas 25 menit.
+Pembagian klip, cara merekam, dan cara menggabungkan ada di `[Video] Naskah.md`. Perkiraan 16 menit, batas 25 menit. Tanggal di bawah hanya usulan.
 
 - [x] Slide: `[Video] Slide Presentasi.pptx`, 17 slide, narasi ada di catatan pembicara.
 - [ ] Periksa tampilan slide di PowerPoint atau Google Slides.
-- [ ] Kerjakan daftar "Persiapan Sebelum Rekaman" di naskah.
-- [ ] Gladi resik sekali, lalu ulang dari jaringan kosong (User Guide bagian 7).
-- [ ] Rekam presentasi dan demo. Ketiga anggota harus berbicara. Jangan mulai demo pada menit ke-55 sampai ke-59.
-- [ ] Pastikan terlihat: interaksi pengguna, hasil transaksi, dan log blockchain.
-- [ ] Pastikan kunci privat dan isi `.env` tidak tampil di layar.
+- [ ] Buat folder Google Drive untuk mengumpulkan klip (Iqbal).
+- [ ] Rekam klip 1, slide 1–7 (Julius, 22 Desember).
+- [ ] Rekam klip 2 dan 4, slide 8–10 dan 13–17 (Luqman, 22 Desember).
+- [ ] Siapkan aplikasi, gladi resik, lalu rekam klip 3, slide 11–12 dan demo (Iqbal, 22 Desember).
+- [ ] Pastikan demo memperlihatkan interaksi pengguna, hasil transaksi, dan log blockchain, tanpa kunci privat atau isi `.env`.
+- [ ] Gabungkan dengan `tools/gabung_video.py`, lalu tonton sampai selesai (Iqbal, 23 Desember).
 - [ ] Unggah, lalu buka tautannya dari jendela penyamaran untuk memastikan tidak perlu izin.
 - [ ] Ganti "_tautan menyusul_" di `README.md` dengan tautan video, lalu hapus komentar `TODO` di dekatnya.
 

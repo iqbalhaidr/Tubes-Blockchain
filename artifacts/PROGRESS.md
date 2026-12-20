@@ -12,9 +12,10 @@ Setiap dokumen hanya punya satu PDF final di `artifacts/`. Untuk merevisi, ubah 
 | Integrasi antarkomponen dan API | `docs/integrasi.md`, `docs/openapi.json` | Lengkap |
 | Paper | `[Paper] Laporan - ... .pdf`, sumber `sumber/paper.md` | Final, 6 halaman IEEE termasuk referensi |
 | User Guide | `[User Guide] Laporan - ... .pdf`, sumber `sumber/user-guide.md` | Final, gambar di `screenshots/` |
-| Naskah video | `[Video] Naskah.md` | Lengkap, perkiraan 15 menit, belum direkam |
+| Naskah video | `[Video] Naskah.md` | Lengkap, 4 klip yang direkam terpisah, perkiraan 16 menit, belum direkam |
+| Penggabung klip video | `tools/gabung_video.py` | Sudah diuji dengan klip tiruan |
 | Isi kolom Excel | `[Excel] Laporan - ... .pdf`, sumber `sumber/excel.md` | Final, sesuai implementasi dan hasil evaluasi |
-| Slide video | `[Video] Slide Presentasi.pptx` | Lengkap, 17 slide, urutannya mengikuti naskah |
+| Slide video | `[Video] Slide Presentasi.pptx` | Lengkap, 17 slide, urutan dan catatan pembicara mengikuti naskah |
 | Data evaluasi | `evaluasi/` (baca `evaluasi/README.md`) | Selesai |
 | Gambar paper | `diagrams/`, dibuat oleh `tools/figs_final.py` dan `tools/fig_batching.py` | Selesai |
 | Pembagian tugas | `Tugas.md` | Ketiga bagian selesai: A di `frontend/`, B di `backend/`, C di `oracle/` dan `smart-contract/` |
@@ -103,4 +104,12 @@ Nama berkas versi lama (v1, v2, v3, REVISI) di log ini sudah digabung atau dihap
 - Langkah MetaMask di User Guide, README, dan naskah disesuaikan dengan tampilan aslinya. `docs/integrasi.md` disamakan ke tarif 100. Ketiga PDF dibuat ulang (paper tetap 6 halaman).
 - `scripts/evaluate.ts` dijalankan ulang di Besu. Hasil pemeriksaan Python identik dengan `evaluasi/e1-e3-pemeriksaan-python.csv`. E2, kegagalan validator, dan Slither tidak diulang.
 - Batasan yang belum diperbaiki: jika aturan diajukan dengan waktu mulai yang terlalu jauh di depan, aturan berikutnya tidak bisa mulai lebih awal dari itu, walaupun aturan pertama belum disetujui. Periksa tanggal sebelum mengajukan aturan.
+- Tidak ada commit.
+
+
+**20 Desember 2026 (video direkam terpisah).**
+
+- Tim tidak bisa merekam bersama, jadi naskah disusun ulang menjadi empat klip tanpa dialog: Julius (slide 1–7), Luqman (8–10), Iqbal (11–12 dan demo), Luqman (13–17). Demo dipegang Iqbal atas permintaannya, karena beban tugas lain kedua anggota. Hanya Iqbal yang menjalankan aplikasi.
+- Slide oracle dipindah ke depan slide smart contract, dan slide backend ke tepat sebelum demo, supaya slide setiap orang berurutan. Isi slide tidak berubah. Catatan pembicara disamakan dengan naskah.
+- `tools/gabung_video.py` menyambung klip serta menyamakan resolusi, frame rate, dan volume. Diuji dengan lima klip tiruan berformat berbeda, belum dengan rekaman Zoom asli.
 - Tidak ada commit.
